@@ -2,14 +2,13 @@
 
 Holds the ZED Mini camera on the Zimmer LWR50L-23-00006-A gripper. It clamps onto the gripper itself:
 the upper ring locks into the two side slots of the gripper head, the lower ring keys into the two sensor slots of the body,
-and a collar joins both rings. A tilt wedge on the collar carries the camera box and turns it 25 deg towards the gripper axis,
-so the camera sees the jaws and the fingers as well as the area below. With `TILT_DEG = 0` the camera
-looks parallel to the gripper (straight down when picking, nothing in the way; the simulation default, see the main README). To try another angle, change `TILT_DEG` in
-`zed_wrist_parts.py` and reprint only the wedge (0 = level, the wedge becomes a flat 5 mm spacer).
+and a collar joins both rings. The wedge on the collar carries the camera box. The files are printed at `TILT_DEG = 0`, the same
+as the simulation: the wedge is a flat 5 mm spacer and the camera looks parallel to the gripper (straight down when picking,
+jaws outside the picture). To try another angle, change `TILT_DEG` in `zed_wrist_parts.py`, run it, and reprint only the wedge
+(25 = the earlier wedge, camera turned towards the gripper axis so the jaws are in the picture; simulation: `cam_tilt:=25`).
 
-What the camera sees at 25 deg (ZED Mini sees about +-30 deg in this direction): jaw tips 15 deg off the lens axis (12 cm away),
-the gap between the jaws 20 deg, tips of 40 mm fingers 6 deg, a box 30 cm below the jaws 14 deg on the other side.
-Level (0 deg), the jaws were 37 deg off, outside the picture.
+What the camera sees at 0 deg (ZED Mini sees about +-30 deg in this direction): jaw tips 39 deg off the lens axis (outside the
+picture), a box 30 cm below the jaws 11 deg off. At 25 deg: jaw tips 15 deg off (in the picture), the box 14 deg off on the other side.
 
 ![exploded view](drawings/exploded_assembly.png)
 
@@ -30,7 +29,7 @@ joint_5 between about -90 and +100 deg at any joint_6 angle. Past that it can to
 | Lower ring half A | `lower_ring_half_A.stl/.step` | flat end down | none |
 | Lower ring half B | `lower_ring_half_B.stl/.step` | flat end down | none |
 | Collar | `collar.stl/.step` | on a large flat side | none |
-| Tilt wedge (25 deg) | `tilt_wedge.stl/.step` | collar side down | none |
+| Tilt wedge (0 deg = flat 5 mm spacer) | `tilt_wedge.stl/.step` | collar side down | none |
 | ZED box | `zed_box.stl/.step` | upside down, top on the bed | none |
 
 The STL files are already laid flat for the slicer. The STEP files are in the assembled position (gripper coordinates, Y = gripper axis).

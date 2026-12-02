@@ -26,7 +26,7 @@ EAR_Z = 8.0                                 # each ring half's ear is 8 thick, s
 # ZED Mini 124.5 x 30.5 x 26.5 with 1 mm play, lenses down; collar 6 thick, 24 wide
 CAM_L, CAM_W, CAM_D, WALL = 125.5, 33.0, 27.5, 3.0   # width 33: 2.5 mm play so a screw head that sits proud does not press on the camera
 COL_T, COL_Z = 6.0, 12.0
-TILT_DEG = 25.0                             # camera tilt towards the gripper axis; only the wedge changes with it
+TILT_DEG = 0.0                              # camera tilt towards the gripper axis; only the wedge changes with it
 WEDGE_T0, WEDGE_Z, BOX_SCREW_Z = 5.0, 20.0, 16.0   # wedge thickness at its thin (lower) edge, half width; box screws at z +-16
 
 def box(x0, x1, y0, y1, z0, z1):

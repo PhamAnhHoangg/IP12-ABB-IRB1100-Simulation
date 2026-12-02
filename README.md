@@ -16,7 +16,7 @@ and to move the arm in simulation before the real setup is built.
 | Zimmer LWR50L-23-00006-A gripper | Zimmer CAD (STEP) for the look, datasheet numbers for collision and mass |
 | Table 1.1 m x 1.1 m, pallet | measured / assumed (see limits) |
 | Launch files, controllers, camera bridge | this project |
-| 3D-printed ZED Mini wrist mount for the real LWR50L-23-00006-A gripper (7 parts, camera tilted 25 deg; a flat spacer instead of the wedge makes it straight); in the simulation it is the wrist camera `cam3`, with Gazebo pictures | designed in this project, see [zed_wrist/](zed_wrist/README.md) |
+| 3D-printed ZED Mini wrist mount for the real LWR50L-23-00006-A gripper (7 parts, camera straight like the simulation; reprint the wedge at 25 deg to tilt it); in the simulation it is the wrist camera `cam3`, with Gazebo pictures | designed in this project, see [zed_wrist/](zed_wrist/README.md) |
 
 ```
 simulation/irb1100_vision/   ROS 2 package (ament_cmake)
@@ -159,7 +159,7 @@ Simulator images are for testing the pipeline only; training images must come fr
 ## ZED Mini wrist mount (3D printed)
 
 A seven-part mount that clamps the ZED Mini onto the gripper: the upper ring locks into the side slots of the gripper head,
-the lower ring keys into the sensor slots of the body, and a collar with a 25 deg tilt wedge carries the camera box, so the camera sees the jaws and fingers too. Files, screw list, assembly
+the lower ring keys into the sensor slots of the body, and a collar with a flat spacer (TILT_DEG = 0) carries the camera box, so the camera looks straight down like in the simulation. Files, screw list, assembly
 steps and print settings are in [zed_wrist/README.md](zed_wrist/README.md).
 
 ![ZED wrist exploded view](zed_wrist/drawings/exploded_assembly.png)
