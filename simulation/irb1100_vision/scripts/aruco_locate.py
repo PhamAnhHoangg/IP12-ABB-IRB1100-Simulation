@@ -30,6 +30,8 @@ LAYOUTS = {"square18": {0: (0.0, 0.0, 0.04), 1: (-0.06, 0.06, 0.045), 2: (0.06, 
                         3: (-0.06, -0.06, 0.045), 4: (0.06, -0.06, 0.045)},
            "sheet5": {0: (0.0, 0.0, 0.06), 1: (-0.10, 0.06, 0.06), 2: (0.10, 0.06, 0.06),   # docs/print/aruco_sheet5_A4.pdf
                       3: (-0.10, -0.06, 0.06), 4: (0.10, -0.06, 0.06)},
+           "start9": {0: (-0.024, 0.024, 0.036), 1: (0.024, 0.024, 0.036),                    # plan cell start sheet: 9 cm paper,
+                      2: (-0.024, -0.024, 0.036), 3: (0.024, -0.024, 0.036)},            # 36 mm markers in its corners
            "single": {0: (0.0, 0.0, None)}}                                                # side from the parameter
 # Defaults = the Gazebo sheet (worlds/workcell.sdf): on the pallet, sheet x along world +x. Real cell: pass what you measure.
 SIDE, MARKER_XYZ, MARKER_YAW = 0.050, [-0.05, 0.0, 0.772], 0.0

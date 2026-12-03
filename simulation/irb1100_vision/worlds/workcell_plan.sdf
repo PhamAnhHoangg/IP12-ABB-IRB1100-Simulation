@@ -129,12 +129,22 @@
             <clip><near>0.05</near><far>5</far></clip></camera></sensor>
       </link>
     </model>
+    <!-- ArUco ID 45 (40 mm) on top of the side camera, turned 45 deg towards the robot: the calibrated wrist camera reads it
+         and so finds where the side camera is (a second check besides the arm markers 40/41) -->
+    <model name="cam_side_marker">
+      <static>true</static>
+      <pose>-0.47 -0.16 0.985 0 0.7854 0</pose>
+      <link name="link"><visual name="visual"><geometry><box><size>0.045 0.045 0.002</size></box></geometry>
+        <material><diffuse>1 1 1 1</diffuse><ambient>1 1 1 1</ambient>
+          <pbr><metal><albedo_map>aruco_plate45.png</albedo_map><roughness>0.9</roughness><metalness>0</metalness></metal></pbr>
+        </material></visual></link>
+    </model>
 
-    <!-- start sheet: 12 x 12 cm paper, 4 markers 48 mm (IDs 0-3), centre of the table -->
+    <!-- start sheet: 9 x 9 cm paper, 4 markers 36 mm in its corners (3 mm white margin, IDs 0-3), directly under the wrist camera at the start pose -->
     <model name="aruco_start_sheet">
       <static>true</static>
       <pose>0 -0.16 0.751 0 0 0</pose>
-      <link name="link"><visual name="visual"><geometry><box><size>0.12 0.12 0.002</size></box></geometry>
+      <link name="link"><visual name="visual"><geometry><box><size>0.09 0.09 0.002</size></box></geometry>
         <material><diffuse>1 1 1 1</diffuse><ambient>1 1 1 1</ambient>
           <pbr><metal><albedo_map>aruco_start4.png</albedo_map><roughness>0.9</roughness><metalness>0</metalness></metal></pbr>
         </material></visual></link>
