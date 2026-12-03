@@ -1,9 +1,9 @@
-# ArUco ID 45 plate, 34 mm (30 mm marker), faces +z
+# ArUco ID 45 plate, 32 mm (28 mm marker), faces +z
 mtllib aruco_cam_45.mtl
-v -0.017 -0.017 0
-v 0.017 -0.017 0
-v 0.017 0.017 0
-v -0.017 0.017 0
+v -0.016 -0.016 0
+v 0.016 -0.016 0
+v 0.016 0.016 0
+v -0.016 0.016 0
 vt 0 0
 vt 1 0
 vt 1 1

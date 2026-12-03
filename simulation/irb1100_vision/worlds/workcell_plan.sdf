@@ -113,16 +113,16 @@
       </link>
     </model>
 
-    <!-- side camera (camera 2): fixed, horizontal, left of the robot (page left in docs/aruco_layout_topview.png), 20 cm above the table,
+    <!-- side camera (camera 2): fixed, horizontal, left of the robot (page left in docs/aruco_layout_topview.png), 25 cm above the table (wrist height when picking),
          looking along +x across the work area. Checks that the gripper hangs straight down and how high it is; calibrated with the
          markers it can see: IDs 40/41 on the last arm segment and ID 45 on the wrist camera housing. ROS 2 topic /cam_side/image (bridged in gazebo.launch.py for cell:=plan). -->
     <model name="cam_side">
       <static>true</static>
-      <pose>-0.47 -0.16 0.95 0 0 0</pose>
+      <pose>-0.47 -0.16 1.00 0 0 0</pose>
       <link name="link">
         <visual name="body"><geometry><box><size>0.03 0.17 0.03</size></box></geometry>
           <material><diffuse>0.1 0.1 0.11 1</diffuse><ambient>0.1 0.1 0.11 1</ambient></material></visual>
-        <visual name="post"><pose>0 0 -0.10 0 0 0</pose><geometry><cylinder><radius>0.008</radius><length>0.20</length></cylinder></geometry>
+        <visual name="post"><pose>0 0 -0.125 0 0 0</pose><geometry><cylinder><radius>0.008</radius><length>0.25</length></cylinder></geometry>
           <material><diffuse>0.5 0.5 0.52 1</diffuse><ambient>0.5 0.5 0.52 1</ambient></material></visual>
         <sensor name="cam" type="camera"><always_on>1</always_on><update_rate>5</update_rate><topic>cam_side/image</topic>
           <camera><horizontal_fov>1.2</horizontal_fov><image><width>1280</width><height>720</height></image>
