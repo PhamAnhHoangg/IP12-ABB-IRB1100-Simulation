@@ -5,10 +5,10 @@ import matplotlib.pyplot as plt
 from build123d import import_step, Vector, Pos
 
 NOTES = {
-    "upper_ring_half_A": "Ring r38.5-44, 17.3 thick. Tongue 4.6 thick into the head slot.\nBoss for collar: 2x pilot 2.5 (M3 self-tap). Ear: hole 3.4 (M3x20 + nut).\nLap joint: 2x pilot 2.5. Print tongue side down, break-away block under the lap tab.",
-    "upper_ring_half_B": "Ring r38.5-44, 17.3 thick. Tongue 4.6 thick into the head slot.\nEar: hole 3.4 (M3x20 + nut). Lap joint: 2x clearance 3.4 (M3x12).\nCable notch 8 wide. Print tongue side down.",
-    "lower_ring_half_A": "Band inside 26.4 x 54.2, wall 4, 9.5 tall. Key 2.7 into the sensor slot.\nEars: 2x hole 3.4 (M3x20 + nut). Boss for collar: 2x pilot 2.5.\nPrint flat end down.",
-    "lower_ring_half_B": "Band inside 26.4 x 54.2, wall 4, 9.5 tall. Key 2.7 into the sensor slot.\nEars: 2x hole 3.4 (M3x20 + nut). Print flat end down.",
+    "upper_ring_half_A": "Ring r38.5-44, 17.3 thick. Tongue 4.6 thick into the head slot.\nBoss for collar: 2x insert hole 4.0 x 6.5 (M3 brass insert). Ear: insert hole 4.0 x 6.5 from the joint face.\nLap joint: 2x pilot 2.5. Print tongue side down, break-away block under the lap tab.",
+    "upper_ring_half_B": "Ring r38.5-44, 17.3 thick. Tongue 4.6 thick into the head slot.\nEar: hole 3.4 (M3x12 into the insert in half A). Lap joint: 2x clearance 3.4 (M3x12).\nCable notch 8 wide. Print tongue side down.",
+    "lower_ring_half_A": "Band inside 26.4 x 54.2, wall 4, 9.5 tall. Key 2.7 into the sensor slot.\nEars: 2x insert hole 4.0 x 6.5 from the joint face. Boss for collar: 2x insert hole 4.0 x 6.5.\nPrint flat end down.",
+    "lower_ring_half_B": "Band inside 26.4 x 54.2, wall 4, 9.5 tall. Key 2.7 into the sensor slot.\nEars: 2x hole 3.4 (M3x12 into the inserts in half A). Print flat end down.",
     "collar": "6 thick, 24 wide. Upper pad: 2x 3.4 with 6.4 x 3.2 counterbore (M3x10).\nLower pad: 2x 3.4 (M3x12). Box face: 2x pilot 2.5 (M3x8 countersunk).\nPrint on a large flat side.",
     "tilt_wedge": "Sets the camera angle (TILT_DEG in zed_wrist_parts.py; now 0 = flat 5 mm spacer, 25 = the earlier wedge). 40 wide.\nTo collar: 2x 3.4 with 6.4 counterbore, M3x6. Box screws: 2x pilot 2.5, square to the top face.\nPrint on the collar side (flat face down).",
     "zed_box": "Inside 33 x 125.5 x 27.5, wall 3, open bottom, 6 mm lips at both ends.\nUSB-C window 14 x 10 at both ends. 2x 3.4 countersunk from inside at z +-16 (M3x8 into the wedge).\nPrint upside down (top on bed).",
