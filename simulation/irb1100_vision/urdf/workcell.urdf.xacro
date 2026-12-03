@@ -85,12 +85,15 @@
       <origin xyz="0.00 0.14 ${tz}" rpy="0 0 ${-pi/2}"/>
     </xacro:irb1100>
   </xacro:if>
-  <!-- plan cell: two ArUco markers (IDs 40, 41) on both sides of the forearm's last segment, for the side camera -->
+  <!-- plan cell: ArUco markers for the side camera: IDs 40, 41 on both sides of the forearm's last segment, ID 45 on the wrist camera -->
   <xacro:if value="${plan}">
     <link name="arm_marker_40"><visual><geometry><mesh filename="package://irb1100_vision/meshes/aruco_arm_40.obj"/></geometry></visual></link>
     <joint name="link_4_to_arm_marker_40" type="fixed"><parent link="link_4"/><child link="arm_marker_40"/><origin xyz="0.28 0.0507 0"/></joint>
     <link name="arm_marker_41"><visual><geometry><mesh filename="package://irb1100_vision/meshes/aruco_arm_41.obj"/></geometry></visual></link>
     <joint name="link_4_to_arm_marker_41" type="fixed"><parent link="link_4"/><child link="arm_marker_41"/><origin xyz="0.28 -0.0507 0" rpy="0 0 ${pi}"/></joint>
+    <!-- ID 45 (30 mm) on the outer face of the wrist ZED housing, facing away from the gripper; the side camera sees it when joint_6 turns it towards it -->
+    <link name="cam_marker_45"><visual><geometry><mesh filename="package://irb1100_vision/meshes/aruco_cam_45.obj"/></geometry></visual></link>
+    <joint name="cam3_link_to_cam_marker_45" type="fixed"><parent link="cam3_link"/><child link="cam_marker_45"/><origin xyz="0 0 0.022"/></joint>
   </xacro:if>
   <xacro:zimmer_lwr50l parent="tool0" tcp_z="0.1275"/>
   <xacro:zed_wrist parent="gripper_link" name="cam3" right="$(arg cam_right)"

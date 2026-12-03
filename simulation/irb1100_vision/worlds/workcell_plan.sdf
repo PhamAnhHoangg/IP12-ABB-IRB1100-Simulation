@@ -114,8 +114,8 @@
     </model>
 
     <!-- side camera (camera 2): fixed, horizontal, left of the robot (page left in docs/aruco_layout_topview.png), 20 cm above the table,
-         looking along +x across the work area. Checks that the gripper hangs straight down and how high it is; calibrated with a
-         marker that faces it (planned: on the gripper side). ROS 2 topic /cam_side/image (bridged in gazebo.launch.py for cell:=plan). -->
+         looking along +x across the work area. Checks that the gripper hangs straight down and how high it is; calibrated with the
+         markers it can see: IDs 40/41 on the last arm segment and ID 45 on the wrist camera housing. ROS 2 topic /cam_side/image (bridged in gazebo.launch.py for cell:=plan). -->
     <model name="cam_side">
       <static>true</static>
       <pose>-0.47 -0.16 0.95 0 0 0</pose>
@@ -129,17 +129,6 @@
             <clip><near>0.05</near><far>5</far></clip></camera></sensor>
       </link>
     </model>
-    <!-- ArUco ID 45 (40 mm) on top of the side camera, turned 45 deg towards the robot: the calibrated wrist camera reads it
-         and so finds where the side camera is (a second check besides the arm markers 40/41) -->
-    <model name="cam_side_marker">
-      <static>true</static>
-      <pose>-0.47 -0.16 0.985 0 0.7854 0</pose>
-      <link name="link"><visual name="visual"><geometry><box><size>0.045 0.045 0.002</size></box></geometry>
-        <material><diffuse>1 1 1 1</diffuse><ambient>1 1 1 1</ambient>
-          <pbr><metal><albedo_map>aruco_plate45.png</albedo_map><roughness>0.9</roughness><metalness>0</metalness></metal></pbr>
-        </material></visual></link>
-    </model>
-
     <!-- start sheet: 9 x 9 cm paper, 4 markers 36 mm in its corners (3 mm white margin, IDs 0-3), directly under the wrist camera at the start pose -->
     <model name="aruco_start_sheet">
       <static>true</static>
