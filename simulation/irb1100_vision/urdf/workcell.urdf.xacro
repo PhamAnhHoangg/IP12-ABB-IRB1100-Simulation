@@ -10,7 +10,9 @@
   <xacro:arg name="cam_w" default="1280"/>   <!-- camera picture size / rate: lower = lighter for slow PCs (launch: lite:=true) -->
   <xacro:arg name="cam_h" default="720"/>
   <xacro:arg name="cam_fps" default="15"/>
-  <xacro:arg name="cam_tilt" default="0"/>   <!-- wrist camera angle towards the gripper axis, deg: 0 = straight down, 25 = printed wedge -->
+  <xacro:arg name="cam_tilt" default="0"/>
+  <xacro:arg name="cell" default="sim"/>   <!-- sim = the tested cell; plan = agreed real layout (80 cm table, start sheet, pallet + conveyor markers), world workcell_plan.sdf -->
+  <xacro:property name="plan" value="${'$(arg cell)' == 'plan'}"/>   <!-- wrist camera angle towards the gripper axis, deg: 0 = straight down, 25 = printed wedge -->
   <!-- home pose (rad): arm over the pallet, gripper pointing down. (TCP 0.9 m, 0.13 m above block tops, tool pointing down) -->
   <xacro:arg name="home_q" default="1.5708 0.0000 0.0000 0.0000 0.0000 0.0000"/>
 
@@ -52,6 +54,7 @@
 
   <!-- ===== table (top surface z = 0.75) ===== -->
   <xacro:property name="tz" value="0.75"/>
+  <xacro:unless value="${plan}">
   <xacro:static_box name="table_top" x="0" y="0" z="${tz-0.0125}" sx="1.1" sy="1.1" sz="0.025" mat="table_grey"/>
   <xacro:static_box name="table_leg_fl" x="-0.51" y="-0.51" z="${(tz-0.025)/2}" sx="0.04" sy="0.04" sz="${tz-0.025}"/>
   <xacro:static_box name="table_leg_fr" x="0.51"  y="-0.51" z="${(tz-0.025)/2}" sx="0.04" sy="0.04" sz="${tz-0.025}"/>
@@ -67,6 +70,20 @@
   <xacro:irb1100 parent="world">
     <origin xyz="0.20 0.00 ${tz}" rpy="0 0 0"/>
   </xacro:irb1100>
+  </xacro:unless>
+  <!-- plan cell: table 0.80 x 0.80, robot 14 cm behind the centre facing -y, pallet 0.20 x 0.30 left; the conveyor is in worlds/workcell_plan.sdf (the boxes start on it).
+       Positions are placeholders until the real cell is measured (same as docs/aruco_layout_topview.png). -->
+  <xacro:if value="${plan}">
+    <xacro:static_box name="table_top" x="0" y="0" z="${tz-0.0125}" sx="0.8" sy="0.8" sz="0.025" mat="table_grey"/>
+    <xacro:static_box name="table_leg_fl" x="-0.37" y="-0.37" z="${(tz-0.025)/2}" sx="0.04" sy="0.04" sz="${tz-0.025}"/>
+    <xacro:static_box name="table_leg_fr" x="0.37"  y="-0.37" z="${(tz-0.025)/2}" sx="0.04" sy="0.04" sz="${tz-0.025}"/>
+    <xacro:static_box name="table_leg_bl" x="-0.37" y="0.37"  z="${(tz-0.025)/2}" sx="0.04" sy="0.04" sz="${tz-0.025}"/>
+    <xacro:static_box name="table_leg_br" x="0.37"  y="0.37"  z="${(tz-0.025)/2}" sx="0.04" sy="0.04" sz="${tz-0.025}"/>
+    <xacro:static_box name="pallet" x="-0.26" y="-0.10" z="${tz+0.01}" sx="0.20" sy="0.30" sz="0.02" mat="pallet_wood"/>
+    <xacro:irb1100 parent="world">
+      <origin xyz="0.00 0.14 ${tz}" rpy="0 0 ${-pi/2}"/>
+    </xacro:irb1100>
+  </xacro:if>
   <xacro:zimmer_lwr50l parent="tool0" tcp_z="0.1275"/>
   <xacro:zed_wrist parent="gripper_link" name="cam3" right="$(arg cam_right)"
                    width="$(arg cam_w)" height="$(arg cam_h)" fps="$(arg cam_fps)" tilt_deg="$(arg cam_tilt)"/>   <!-- ZED Mini on the printed wrist mount (zed_wrist/) -->

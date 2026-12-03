@@ -28,6 +28,7 @@ def generate_launch_description():
     xacro_file = os.path.join(share, "urdf", "workcell.urdf.xacro")
     controllers = os.path.join(share, "config", "controllers.yaml")
     world = os.path.join(share, "worlds", "workcell.sdf")
+    world_plan = os.path.join(share, "worlds", "workcell_plan.sdf")   # cell:=plan, the agreed real layout
 
     robot_description = ParameterValue(
         Command(["xacro ", xacro_file, " controllers_yaml:=", controllers,
@@ -35,7 +36,8 @@ def generate_launch_description():
                  " cam_w:=", PythonExpression(["'640' if '", LaunchConfiguration("lite"), "'=='true' else '1280'"]),
                  " cam_h:=", PythonExpression(["'360' if '", LaunchConfiguration("lite"), "'=='true' else '720'"]),
                  " cam_fps:=", PythonExpression(["'10' if '", LaunchConfiguration("lite"), "'=='true' else '15'"]),
-                 " cam_tilt:=", LaunchConfiguration("cam_tilt")]), value_type=str)
+                 " cam_tilt:=", LaunchConfiguration("cam_tilt"),
+                 " cell:=", LaunchConfiguration("cell")]), value_type=str)
 
     gz = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(
@@ -94,7 +96,8 @@ def generate_launch_description():
         DeclareLaunchArgument("loops", default_value="1"),          # 0 = repeat forever
         DeclareLaunchArgument("detect", default_value="true"),      # colour box detector on the wrist camera
         DeclareLaunchArgument("cam_tilt", default_value="0"),       # wrist camera angle (deg): 0 straight down, 25 = printed wedge
-        DeclareLaunchArgument("gz_args", default_value=f"-r {world}"),
+        DeclareLaunchArgument("cell", default_value="sim"),        # plan = agreed real layout (start sheet, pallet + conveyor markers); the pick sequence and scripts are tuned for sim
+        DeclareLaunchArgument("gz_args", default_value=["-r ", PythonExpression(["'", world_plan, "' if '", LaunchConfiguration("cell"), "'=='plan' else '", world, "'"])]),
         # lets gz resolve package://irb1100_vision/meshes/...
         AppendEnvironmentVariable("GZ_SIM_RESOURCE_PATH", os.path.dirname(share)),
         gz, rsp, spawn, bridge, images, points, detect, fov, rviz, sliders, panel,
