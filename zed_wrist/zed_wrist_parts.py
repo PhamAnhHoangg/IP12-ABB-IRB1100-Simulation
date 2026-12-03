@@ -16,13 +16,14 @@ from OCP.BRepLib import BRepLib
 from OCP.TopoDS import TopoDS
 
 M3, M3_PILOT = 3.4, 2.5                     # clearance hole / hole for an M3 self-tapping screw into the print
+M3_INSERT, INSERT_DEPTH = 4.0, 6.5          # hole for a melt-in M3 x 5.7 brass insert (Ruthex style), 0.8 mm deeper than the insert
 # upper ring: real head slot measured 5 mm tall, 12 mm deep; latches start at Y 9.5; head and plate radius 37.5
 TONGUE_T, TONGUE_IN, SLOT_YC = 4.6, 31.2, 6.0
 UR_IN, UR_OUT, UR_Y0, UR_Y1 = 38.5, 44.0, -9.0, SLOT_YC + 2.3
 # lower ring: body 26 x 53.8 (X +-13, Z +-26.9); sensor slot centre Y -69.75, 3.0 mm opening; jaws start at Y -76
 SLOT_Y, KEY_W, KEY_TIP = -69.75, 2.7, 9.6
 LR_IN_X, LR_IN_Z, LR_WALL, LR_Y0, LR_Y1 = 13.2, 27.1, 4.0, -74.5, -65.0
-EAR_Z = 8.0                                 # each ring half's ear is 8 thick, so a joint screw is M3 x 20 with a nut
+EAR_Z = 8.0                                 # each ring half's ear is 8 thick: screw through half B's ear into an insert in half A (M3 x 12, no nut)
 # ZED Mini 124.5 x 30.5 x 26.5 with 1 mm play, lenses down; collar 6 thick, 24 wide
 CAM_L, CAM_W, CAM_D, WALL = 125.5, 33.0, 27.5, 3.0   # width 33: 2.5 mm play so a screw head that sits proud does not press on the camera
 COL_T, COL_Z = 6.0, 12.0
@@ -46,9 +47,10 @@ for s in (1, -1):
 ur += box(-EAR_Z, EAR_Z, UR_Y0, UR_Y1, -(UR_OUT + 10), -(UR_OUT - 1))     # -Z ear
 ur -= hole(M3, "X", (0, 0.0, -(UR_OUT + 5)))
 ur += box(UR_OUT - 1, UR_OUT + 6, UR_Y0, UR_Y1, -COL_Z, COL_Z)              # flat boss for the collar on +X
-ur -= hole(M3_PILOT, "X", (UR_OUT + 6, -5.0, 0), 16) + hole(M3_PILOT, "X", (UR_OUT + 6, 4.0, 0), 16)
+ur -= hole(M3_INSERT, "X", (UR_OUT + 6 - INSERT_DEPTH / 2, -5.0, 0), INSERT_DEPTH) + hole(M3_INSERT, "X", (UR_OUT + 6 - INSERT_DEPTH / 2, 4.0, 0), INSERT_DEPTH)
 ur -= box(-4, 4, 5.0, 20, 30, 60)                                          # notch for the cable where it leaves the head
 ur_a, ur_b = split(ur)
+ur_a -= hole(M3_INSERT, "X", (INSERT_DEPTH / 2, 0.0, -(UR_OUT + 5)), INSERT_DEPTH)   # ear insert, pressed in from the joint face
 LAP_Y, LAP_X = -2.0, 10.0                                                   # lap joint on +Z: A keeps the bottom layer, B the top
 lap = box(-LAP_X, LAP_X, UR_Y0 - 1, 5.0, 37.8, 60)        # z >= 37.8 so it clears the head while the half moves in
 ur_a = (ur_a - lap) + (ur & lap & box(-LAP_X, LAP_X, UR_Y0 - 1, LAP_Y, 37.8, 60))
@@ -65,8 +67,10 @@ for s in (1, -1):
     lr += box(-EAR_Z, EAR_Z, LR_Y0, LR_Y1, *sorted((s * (lo_z - 1), s * (lo_z + 10))))                                 # ear
     lr -= hole(M3, "X", (0, SLOT_Y, s * (lo_z + 5)))
 lr += box(lo_x - 1, lo_x + 6, LR_Y0, -58.0, -COL_Z, COL_Z)                  # flat boss for the collar on +X
-lr -= hole(M3_PILOT, "X", (lo_x + 6, -71.0, 0), 16) + hole(M3_PILOT, "X", (lo_x + 6, -61.0, 0), 16)
+lr -= hole(M3_INSERT, "X", (lo_x + 6 - INSERT_DEPTH / 2, -71.0, 0), INSERT_DEPTH) + hole(M3_INSERT, "X", (lo_x + 6 - INSERT_DEPTH / 2, -61.0, 0), INSERT_DEPTH)
 lr_a, lr_b = split(lr)
+for s_ in (1, -1):
+    lr_a -= hole(M3_INSERT, "X", (INSERT_DEPTH / 2, SLOT_Y, s_ * (lo_z + 5)), INSERT_DEPTH)   # ear inserts
 # ---- collar on +X: pad on each boss, straight web between them
 ux, lx = UR_OUT + 6, lo_x + 6
 up_pad = box(ux, ux + COL_T, UR_Y0, UR_Y1, -COL_Z, COL_Z)

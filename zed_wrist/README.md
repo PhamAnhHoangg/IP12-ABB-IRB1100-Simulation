@@ -37,18 +37,25 @@ The STL files are already laid flat for the slicer. The STEP files are in the as
 `plate_all_parts.3mf` has all seven on one 220 x 220 mm bed as separate objects. Print the two upper ring halves first and check the fit
 in the head slots before printing the rest.
 
-## Screws (all M3)
+## Screws and inserts (all M3, no nuts, nothing longer than 12 mm)
 
-| Joint | Screw | Qty |
-|---|---|---|
-| Ring ear joints | M3 x 20 + nut | 3 |
-| Upper ring lap joint | M3 x 12 | 2 |
-| Collar to upper ring (counterbored, heads sit under the box) | M3 x 10 | 2 |
-| Collar to lower ring | M3 x 12 | 2 |
-| Wedge to collar (counterbored, heads sit under the box) | M3 x 6 | 2 |
-| Box to wedge, from inside the box | M3 x 8 countersunk | 2 |
+| Joint | Screw | Qty | Into |
+|---|---|---|---|
+| Ring ear joints | M3 x 12 | 3 | brass insert in half A |
+| Upper ring lap joint | M3 x 12 | 2 | the plastic (pilot hole) |
+| Collar to upper ring (counterbored, heads sit under the box) | M3 x 8 | 2 | brass insert in the ring boss |
+| Collar to lower ring | M3 x 10 | 2 | brass insert in the ring boss |
+| Wedge to collar (counterbored, heads sit under the box) | M3 x 6 | 2 | the plastic (pilot hole) |
+| Box to wedge, from inside the box | M3 x 8 countersunk | 2 | the plastic (pilot hole) |
 
-Holes: 3.4 mm = clearance, 2.5 mm = pilot for an M3 screw cut into the plastic.
+Total: 5 x M3x12, 2 x M3x10, 2 x M3x8, 2 x M3x6, 2 x M3x8 countersunk, and 7 melt-in M3 x 5.7 brass inserts
+(Ruthex style, 3 in the ear joints and 4 in the ring bosses for the collar).
+
+Holes: 3.4 mm = clearance, 2.5 mm = pilot for an M3 screw cut into the plastic, 4.0 mm x 6.5 deep = insert
+(check the hole size on your insert's data sheet; change `M3_INSERT` in `zed_wrist_parts.py` if it differs).
+Melt the inserts in with a soldering iron and an insert tip before assembly: the ear inserts go in from the
+joint face of half A, the boss inserts from the face the collar sits on. The lap joint and the wedge stay on
+pilot holes because the plastic there is too thin around a 4 mm insert hole.
 
 ## Assembly
 
@@ -86,7 +93,7 @@ python3 export_sim_meshes.py # gripper + mount meshes for the ROS simulation (Ca
 ## Known limits
 
 - Head slot height is an assumption (slot bottom 1 mm above the seam under the head, `SLOT_YC` in `zed_wrist_parts.py`). Test-print the upper ring first.
-- Not test-printed yet. No nut pockets, no strap slots.
+- Not test-printed yet. No strap slots. The lower boss insert holes leave about 1.5 mm of wall towards the jaw end.
 
 ## Credits
 
