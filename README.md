@@ -110,10 +110,10 @@ square, Gazebo:
 
 Slides on this perception work and how the ArUco calibration setup was chosen: [`docs/IP12_WP2_perception_aruco.pptx`](docs/IP12_WP2_perception_aruco.pptx).
 
-Agreed real layout (start sheet with 4 markers in the centre, 4 markers on the pallet corners and 4 next to the conveyor):
+Agreed real layout: a 12 cm paper start sheet with 4 markers in the centre (calibration), 4 markers on the pallet corners and 4 next to the conveyor (trace finders), a 20 mm ID marker on every box (IDs 30+), and a fixed horizontal side camera on the left that calibrates on two markers on the last arm segment (IDs 40, 41) and checks the gripper is straight down ([`docs/aruco_side_camera.png`](docs/aruco_side_camera.png)):
 [`docs/IP12_WP2_aruco_layout.pptx`](docs/IP12_WP2_aruco_layout.pptx), drawing [`docs/aruco_layout_topview.png`](docs/aruco_layout_topview.png).
 The same cell runs in Gazebo with `ros2 launch irb1100_vision gazebo.launch.py cell:=plan`
-([`docs/aruco_layout_ros2.png`](docs/aruco_layout_ros2.png)). Start pose (camera 30 cm above the sheet, image lined up with the table):
+([`docs/aruco_layout_ros2.png`](docs/aruco_layout_ros2.png)). Start pose (camera 30 cm above the sheet, image lined up with the table; side camera picture on `/cam_side/image`):
 joints `0.0826 0.4933 0.1313 0 0.9462 -3.0590` rad. Pallet and conveyor positions are placeholders until the real cell is measured;
 the pick sequence, the box detector and the calibration scripts are still tuned for the default `cell:=sim`.
 

@@ -54,6 +54,8 @@ def generate_launch_description():
                   parameters=[{"config_file": os.path.join(share, "config", "bridge.yaml")}])
     images = Node(package="ros_gz_image", executable="image_bridge",
                   arguments=["/cam3/right/image_raw"])   # left eye (RGB-D) is in config/bridge.yaml
+    side_cam = Node(package="ros_gz_image", executable="image_bridge", arguments=["/cam_side/image"],   # plan cell: fixed side camera
+                    condition=IfCondition(PythonExpression(["'", LaunchConfiguration("cell"), "'=='plan'"])))
 
     jsb = Node(package="controller_manager", executable="spawner",
                arguments=["joint_state_broadcaster", "--controller-manager", "/controller_manager",
@@ -100,7 +102,7 @@ def generate_launch_description():
         DeclareLaunchArgument("gz_args", default_value=["-r ", PythonExpression(["'", world_plan, "' if '", LaunchConfiguration("cell"), "'=='plan' else '", world, "'"])]),
         # lets gz resolve package://irb1100_vision/meshes/...
         AppendEnvironmentVariable("GZ_SIM_RESOURCE_PATH", os.path.dirname(share)),
-        gz, rsp, spawn, bridge, images, points, detect, fov, rviz, sliders, panel,
+        gz, rsp, spawn, bridge, images, side_cam, points, detect, fov, rviz, sliders, panel,
         RegisterEventHandler(OnProcessExit(target_action=spawn, on_exit=[jsb])),
         RegisterEventHandler(OnProcessExit(target_action=jsb, on_exit=[arm])),
         RegisterEventHandler(OnProcessExit(target_action=arm, on_exit=[grip_ctrl])),

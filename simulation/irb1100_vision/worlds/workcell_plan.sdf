@@ -60,6 +60,9 @@
           <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface></collision>
         <visual name="visual"><geometry><box><size>0.025 0.025 0.025</size></box></geometry>
           <material><ambient>0.85 0.12 0.10 1</ambient><diffuse>0.85 0.12 0.10 1</diffuse></material></visual>
+        <visual name="id_marker"><pose>0 0 0.01255 0 0 0</pose><geometry><box><size>0.025 0.025 0.0005</size></box></geometry>
+          <material><diffuse>1 1 1 1</diffuse><ambient>1 1 1 1</ambient>
+            <pbr><metal><albedo_map>aruco_cube30.png</albedo_map><roughness>0.9</roughness><metalness>0</metalness></metal></pbr></material></visual>
       </link>
     </model>
     <model name="box_blue">
@@ -74,6 +77,9 @@
           <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface></collision>
         <visual name="visual"><geometry><box><size>0.025 0.025 0.025</size></box></geometry>
           <material><ambient>0.10 0.30 0.85 1</ambient><diffuse>0.10 0.30 0.85 1</diffuse></material></visual>
+        <visual name="id_marker"><pose>0 0 0.01255 0 0 0</pose><geometry><box><size>0.025 0.025 0.0005</size></box></geometry>
+          <material><diffuse>1 1 1 1</diffuse><ambient>1 1 1 1</ambient>
+            <pbr><metal><albedo_map>aruco_cube31.png</albedo_map><roughness>0.9</roughness><metalness>0</metalness></metal></pbr></material></visual>
       </link>
     </model>
     <model name="box_green">
@@ -88,6 +94,9 @@
           <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface></collision>
         <visual name="visual"><geometry><box><size>0.025 0.025 0.025</size></box></geometry>
           <material><ambient>0.10 0.65 0.20 1</ambient><diffuse>0.10 0.65 0.20 1</diffuse></material></visual>
+        <visual name="id_marker"><pose>0 0 0.01255 0 0 0</pose><geometry><box><size>0.025 0.025 0.0005</size></box></geometry>
+          <material><diffuse>1 1 1 1</diffuse><ambient>1 1 1 1</ambient>
+            <pbr><metal><albedo_map>aruco_cube32.png</albedo_map><roughness>0.9</roughness><metalness>0</metalness></metal></pbr></material></visual>
       </link>
     </model>
 
@@ -104,11 +113,28 @@
       </link>
     </model>
 
-    <!-- start sheet, centre of the table -->
+    <!-- side camera (camera 2): fixed, horizontal, left of the robot (page left in docs/aruco_layout_topview.png), 20 cm above the table,
+         looking along +x across the work area. Checks that the gripper hangs straight down and how high it is; calibrated with a
+         marker that faces it (planned: on the gripper side). ROS 2 topic /cam_side/image (bridged in gazebo.launch.py for cell:=plan). -->
+    <model name="cam_side">
+      <static>true</static>
+      <pose>-0.47 -0.16 0.95 0 0 0</pose>
+      <link name="link">
+        <visual name="body"><geometry><box><size>0.03 0.17 0.03</size></box></geometry>
+          <material><diffuse>0.1 0.1 0.11 1</diffuse><ambient>0.1 0.1 0.11 1</ambient></material></visual>
+        <visual name="post"><pose>0 0 -0.10 0 0 0</pose><geometry><cylinder><radius>0.008</radius><length>0.20</length></cylinder></geometry>
+          <material><diffuse>0.5 0.5 0.52 1</diffuse><ambient>0.5 0.5 0.52 1</ambient></material></visual>
+        <sensor name="cam" type="camera"><always_on>1</always_on><update_rate>5</update_rate><topic>cam_side/image</topic>
+          <camera><horizontal_fov>1.2</horizontal_fov><image><width>1280</width><height>720</height></image>
+            <clip><near>0.05</near><far>5</far></clip></camera></sensor>
+      </link>
+    </model>
+
+    <!-- start sheet: 12 x 12 cm paper, 4 markers 48 mm (IDs 0-3), centre of the table -->
     <model name="aruco_start_sheet">
       <static>true</static>
       <pose>0 -0.16 0.751 0 0 0</pose>
-      <link name="link"><visual name="visual"><geometry><box><size>0.18 0.18 0.002</size></box></geometry>
+      <link name="link"><visual name="visual"><geometry><box><size>0.12 0.12 0.002</size></box></geometry>
         <material><diffuse>1 1 1 1</diffuse><ambient>1 1 1 1</ambient>
           <pbr><metal><albedo_map>aruco_start4.png</albedo_map><roughness>0.9</roughness><metalness>0</metalness></metal></pbr>
         </material></visual></link>
