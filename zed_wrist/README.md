@@ -39,7 +39,7 @@ in the head slots before printing the rest.
 
 ## Printed material
 
-First print of the mount parts in white PLA on the full plate: 3 h 2 min, 79 g.
+First print of the mount parts on one plate: 3 h 2 min, 79 g of filament.
 
 ![Printed mount parts on the print bed](printed_material.jpg)
 
