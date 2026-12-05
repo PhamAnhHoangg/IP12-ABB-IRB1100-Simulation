@@ -37,6 +37,12 @@ The STL files are already laid flat for the slicer. The STEP files are in the as
 `plate_all_parts.3mf` has all seven on one 220 x 220 mm bed as separate objects. Print the two upper ring halves first and check the fit
 in the head slots before printing the rest.
 
+## Printed material
+
+First print of the mount parts in white PLA on the full plate: 3 h 2 min, 79 g.
+
+![Printed mount parts on the print bed](printed_material.jpg)
+
 ## Screws and inserts (all M3, no nuts, nothing longer than 12 mm)
 
 | Joint | Screw | Qty | Into |
