@@ -32,7 +32,7 @@ The table the IRB 1100 stands on, as measured in Dec 2026. The robot is in the c
 | Touch pin | 48 | 48 | **20** | 100 |
 | Start sheet centre | **18** | 78 | 60 | 60 |
 
-For gluing the paper: its edge is 13.5 cm from the front and 55.5 cm from the left and the right.
+For gluing the paper: its edge is 13.5 cm from the front and 55.5 cm from the left and the right. The drawing measures the pin to the back edge and the sheet to the right edge (same numbers as front and left) so no line crosses another object.
 
 Between the fixed objects: robot centre to start sheet 30 cm, robot centre to touch pin 40 cm, touch pin to start sheet 50 cm.
 
