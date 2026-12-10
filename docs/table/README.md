@@ -34,6 +34,19 @@ The table the IRB 1100 stands on, as measured in Dec 2026. The robot is in the c
 
 For gluing the paper: its edge is 13.5 cm from the front and 55.5 cm from the left and the right. The drawing measures the pin to the back edge and the sheet to the right edge (same numbers as front and left) so no line crosses another object.
 
+Touch pin lines go to the pin's centre (Ø2 cm, so its side is 1 cm closer).
+
+### ArUco marker centres on the start sheet (cm)
+
+| Marker (3.6 cm) | from left edge | from front edge | robot x (forward) | robot y (to our right) |
+|---|---|---|---|---|
+| ID 0 | 57.6 | 20.4 | 27.6 | -2.4 |
+| ID 1 | 62.4 | 20.4 | 27.6 | +2.4 |
+| ID 2 | 57.6 | 15.6 | 32.4 | -2.4 |
+| ID 3 | 62.4 | 15.6 | 32.4 | +2.4 |
+
+Marker centres are 4.8 cm apart. Robot x/y are from the robot centre, x towards the front edge.
+
 Between the fixed objects: robot centre to start sheet 30 cm, robot centre to touch pin 40 cm, touch pin to start sheet 50 cm.
 
 The 58 cm is the IRB 1100-4/0.58's maximum reach (wrist centre). Close to the table surface and with the gripper pointing down the usable radius is smaller, so keep the pallet and conveyor well inside the green circle. Gluing positions in cm: [`../aruco_placement_cm.png`](../aruco_placement_cm.png).
