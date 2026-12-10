@@ -1,0 +1,27 @@
+# Real cell table (120 × 96 cm)
+
+The table the IRB 1100 stands on, as measured in Dec 2026. The robot is in the centre and faces the front 120 cm edge (our side). Fixed on it: the start sheet (calibration) and the touch pin (TCP touch test). Pallet and conveyor are not fixed; the robot finds them in the scan.
+
+- 3D model: [`table_120x96.stl`](table_120x96.stl) (GitHub shows it in 3D; mm, origin = table centre on the floor). Made by [`make_table.py`](make_table.py).
+- In the simulation: `ros2 launch irb1100_vision gazebo.launch.py cell:=plan` (add `pin:=true` for the pin in the gripper).
+
+| Top view with the robot's reach | Gazebo (top) | Gazebo (view) |
+|---|---|---|
+| ![reach](table_reach.png) | ![top](gazebo_top.png) | ![view](gazebo_view.png) |
+
+## Numbers
+
+| | |
+|---|---|
+| Table size | 120 × 96 cm, area 1.152 m² |
+| Table height | 75 cm in the simulation; measure the real one |
+| Robot centre | 60 cm from left and right, 48 cm from front and back |
+| Robot centre to each corner | 76.8 cm, outside the 58 cm reach |
+| Table area within reach | 84 % (0.968 m²) |
+| Start sheet | 9 × 9 cm, centre 30 cm in front of the robot, paper edge 13.5 cm from the front, centred left-right |
+| Touch pin | Ø2 cm, 16 cm cylinder + 4 cm sharp cone (tip 20 cm above the table); 20 cm from the left edge, centred front-back; 40 cm from the robot centre, 50 cm from the sheet centre |
+| Gripper pin (touch test) | same pin in the jaws; tip about 17 cm past the gripper tip (placeholder clamp depth 3 cm) |
+| Touch test reach | pin to pin works straight down and tilted 30° from the robot side, back and front; not from the outer side (26 mm short). Check: `scripts/check_touch_reach.py` |
+| Side camera | 13 cm from the left edge, 18 cm from the front, 25 cm high |
+
+The 58 cm is the IRB 1100-4/0.58's maximum reach (wrist centre). Close to the table surface and with the gripper pointing down the usable radius is smaller, so keep the pallet and conveyor well inside the green circle. Gluing positions in cm: [`../aruco_placement_cm.png`](../aruco_placement_cm.png).
