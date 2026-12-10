@@ -48,9 +48,15 @@ stats = [("Table size", f"{W/10:.0f} x {D/10:.0f} cm, area {W*D/1e6:.3f} m²"),
          ("Touch pin", f"{d(PIN)/10:.0f} cm left of the robot centre, tip {200/10:.0f} cm above the table, {np.hypot(*np.subtract(PIN, SHEET))/10:.0f} cm from the sheet centre"),
          ("Touch pin size", "Ø2 cm, 16 cm cylinder + 4 cm sharp cone")]
 for k, v in stats: print(f"| {k} | {v} |")
+CORNERS = {"front-left": (-W/2, -D/2), "front-right": (W/2, -D/2), "back-left": (-W/2, D/2), "back-right": (W/2, D/2)}
+OBJ = {"Robot centre": ROBOT, "Touch pin": PIN, "Start sheet centre": SHEET}
+def edges(p): return {"front": p[1] + D/2, "back": D/2 - p[1], "left": p[0] + W/2, "right": W/2 - p[0]}
+DIST = [[name] + [f"{np.hypot(*np.subtract(p, c))/10:.1f}" for c in CORNERS.values()] + [f"{v/10:.0f}" for v in edges(p).values()] for name, p in OBJ.items()]
+HEAD = ["cm"] + list(CORNERS) + ["front edge", "back edge", "left edge", "right edge"]
+print("| " + " | ".join(HEAD) + " |"); [print("| " + " | ".join(row) + " |") for row in DIST]
 
 # ---- top view with the reach circle
-fig, ax = plt.subplots(figsize=(9, 7.6), dpi=170); ax.set_aspect("equal"); ax.axis("off")
+fig = plt.figure(figsize=(15, 7.6), dpi=170); ax = fig.add_axes([0.0, 0.0, 0.58, 0.92]); ax.set_aspect("equal"); ax.axis("off")
 ax.add_patch(Rectangle((-W/2, -D/2), W, D, fc="#E9ECEB", ec="#6B7570", lw=1.6))
 tbl = Rectangle((-W/2, -D/2), W, D, fc="none", ec="none"); ax.add_patch(tbl)
 reach = Circle(ROBOT, REACH, fc="#1D9E75", alpha=0.13, ec="#0B7A54", lw=1.4, ls="--"); ax.add_patch(reach); reach.set_clip_path(tbl)
@@ -59,6 +65,10 @@ for sx in (-1, 1):
 ax.add_patch(Rectangle((-90, -90), 180, 180, fc="white", ec="#5F5E5A", zorder=3)); ax.text(0, 0, "robot", ha="center", va="center", fontsize=9, zorder=4)
 ax.add_patch(Rectangle((SHEET[0]-45, SHEET[1]-45), 90, 90, fc="white", ec="#0F6E56", lw=1.4, zorder=3)); ax.text(SHEET[0], SHEET[1]-70, "start sheet", ha="center", va="top", fontsize=8.5)
 ax.add_patch(Circle(PIN, 10, fc="#9AA0A6", ec="#3A3F44", zorder=4)); ax.text(PIN[0], PIN[1]+35, "touch pin", ha="center", fontsize=8.5)
+for o, col in [(PIN, "#6a5fd6"), (SHEET, "#0F6E56")]:
+    for c in [(-W/2, -D/2), (W/2, -D/2), (-W/2, D/2), (W/2, D/2)]:
+        ax.plot([o[0], c[0]], [o[1], c[1]], color=col, lw=0.8, ls=":", alpha=0.8, zorder=2)
+        m = np.add(o, np.subtract(c, o) * 0.72); ax.text(m[0], m[1], f"{np.hypot(*np.subtract(c, o))/10:.1f}", color=col, fontsize=7.5, ha="center", va="center", bbox=dict(fc="white", ec="none", pad=0.3), zorder=3)
 for p, lab in [((W/2, D/2), f"{np.hypot(W/2, D/2)/10:.1f} cm"), (PIN, f"{d(PIN)/10:.0f} cm"), (SHEET, f"{d(SHEET)/10:.0f} cm")]:
     ax.annotate("", xy=p, xytext=ROBOT, arrowprops=dict(arrowstyle="->", color="#D85A30", lw=1.1), zorder=5)
     ax.text(p[0]*0.55, p[1]*0.55 + 22, lab, color="#D85A30", fontsize=9, ha="center", bbox=dict(fc="white", ec="none", pad=0.5), zorder=6)
@@ -67,4 +77,15 @@ ax.text(0, -D/2 - 40, "FRONT EDGE (120 cm, our side)", ha="center", va="top", fo
 ax.text(-W/2 - 20, 0, "LEFT (96 cm)", rotation=90, ha="right", va="center", fontsize=9, color="#5F5E5A")
 ax.set_xlim(-W/2 - 70, W/2 + 30); ax.set_ylim(-D/2 - 90, D/2 + 30)
 ax.set_title(f"Real table {W/10:.0f} x {D/10:.0f} cm: {inside.mean()*100:.0f} % of it is within the robot's {REACH/10:.0f} cm reach", fontsize=11.5, loc="left", color="#1F2A30")
-fig.savefig("table_reach.png", bbox_inches="tight", facecolor="white")
+ax2 = fig.add_axes([0.60, 0.40, 0.39, 0.45]); ax2.axis("off")
+cols = ["cm", "to front-\nleft", "to front-\nright", "to back-\nleft", "to back-\nright", "front\nedge", "back\nedge", "left\nedge", "right\nedge"]
+t = ax2.table(cellText=DIST, colLabels=cols, loc="upper center", cellLoc="center", colWidths=[0.26] + [0.0925] * 8)
+t.auto_set_font_size(False); t.set_fontsize(9); t.scale(1, 3.2)
+for (rr, cc), cell in t.get_celld().items():
+    cell.set_edgecolor("#C9D3CF")
+    if rr == 0: cell.set_facecolor("#0E3B36"); cell.get_text().set_color("white"); cell.get_text().set_weight("bold")
+    elif cc == 0: cell.get_text().set_weight("bold"); cell.get_text().set_ha("left"); cell.set_text_props(color=["#1F2A30", "#6a5fd6", "#0F6E56"][rr-1])
+    elif cc <= 4 and float(cell.get_text().get_text()) > REACH/10 and rr == 1: cell.get_text().set_color("#B4442C")
+ax2.set_title("Distances (cm, straight line on the table)", fontsize=11, loc="left", color="#1F2A30")
+fig.text(0.605, 0.40, f"Table 120 x 96 cm, area {W*D/1e6:.3f} m², height {H/10:.0f} cm (sim value).\n{inside.mean()*100:.0f} % of the table is within the {REACH/10:.0f} cm reach; the corners are {np.hypot(W/2, D/2)/10:.1f} cm away.\nTouch pin: Ø2 cm, 16 cm + 4 cm cone, tip 20 cm high. Start sheet: 9 x 9 cm.\nTouch pin to sheet centre: {np.hypot(*np.subtract(PIN, SHEET))/10:.0f} cm. Dotted lines: pin (purple) and sheet (green) to each corner.", fontsize=9.5, color="#5F5E5A", va="top")
+fig.savefig("table_reach.png", facecolor="white")
