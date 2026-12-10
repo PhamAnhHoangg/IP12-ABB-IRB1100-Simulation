@@ -62,7 +62,7 @@ tbl = Rectangle((-W/2, -D/2), W, D, fc="none", ec="none"); ax.add_patch(tbl)
 reach = Circle(ROBOT, REACH, fc="#1D9E75", alpha=0.13, ec="#0B7A54", lw=1.4, ls="--"); ax.add_patch(reach); reach.set_clip_path(tbl)
 for sx in (-1, 1):
     for sy in (-1, 1): ax.text(sx*(W/2 - 50), sy*(D/2 - 85), "out of\nreach", ha="center", va="center", fontsize=8, color="#B4442C")
-ax.add_patch(Rectangle((-90, -90), 180, 180, fc="white", ec="#5F5E5A", zorder=3)); ax.text(0, 0, "robot", ha="center", va="center", fontsize=9, zorder=4)
+ax.add_patch(Rectangle((-90, -90), 180, 180, fc="white", ec="#5F5E5A", zorder=3)); ax.text(0, -45, "robot\ncentre", ha="center", va="center", fontsize=9, zorder=4)
 ax.add_patch(Rectangle((SHEET[0]-45, SHEET[1]-45), 90, 90, fc="white", ec="#0F6E56", lw=1.4, zorder=3)); ax.text(SHEET[0]-60, SHEET[1], "start sheet", ha="right", va="center", fontsize=8.5)
 ax.add_patch(Circle(PIN, 10, fc="#9AA0A6", ec="#3A3F44", zorder=4)); ax.text(PIN[0]+20, PIN[1]-30, "touch pin", ha="left", va="top", fontsize=8.5)
 def dimline(x0, y0, x1, y1, txt, col, off):
@@ -73,9 +73,10 @@ dimline(-W/2, PIN[1], PIN[0] - 10, PIN[1], f"{(PIN[0] + W/2)/10:.0f} cm", "#6a5f
 dimline(PIN[0], PIN[1] + 10, PIN[0], D/2, f"{(D/2 - PIN[1])/10:.0f} cm", "#6a5fd6", (-55, 0))   # to the back edge (same 48), so it crosses nothing
 dimline(SHEET[0], SHEET[1] - 45, SHEET[0], -D/2, f"{(SHEET[1] - 45 + D/2)/10:.1f} cm to the paper", "#0F6E56", (110, 0))   # gluing uses the paper edge
 dimline(SHEET[0] + 45, SHEET[1], W/2, SHEET[1], f"{(W/2 - SHEET[0] - 45)/10:.1f} cm to the paper", "#0F6E56", (0, -28))   # to the right edge (same 55.5)
-for p, lab in [(PIN, f"{d(PIN)/10:.0f} cm"), (SHEET, f"{d(SHEET)/10:.0f} cm")]:
-    ax.annotate("", xy=p, xytext=ROBOT, arrowprops=dict(arrowstyle="->", color="#D85A30", lw=1.1), zorder=5)
-    ax.text(p[0]*0.55, p[1]*0.55 + 22, lab, color="#D85A30", fontsize=9, ha="center", bbox=dict(fc="white", ec="none", pad=0.5), zorder=6)
+# robot centre straight to the back and right edges (free sides), like the pin and the sheet: no maths needed
+dimline(ROBOT[0], ROBOT[1], ROBOT[0], D/2, f"{(D/2 - ROBOT[1])/10:.0f} cm", "#D85A30", (55, 0))
+dimline(ROBOT[0], ROBOT[1], W/2, ROBOT[1], f"{(W/2 - ROBOT[0])/10:.0f} cm", "#D85A30", (0, 28))
+ax.plot(*ROBOT, "+", color="#D85A30", ms=10, mew=1.5, zorder=5)
 ax.text(REACH*0.45, REACH*0.72, f"reach {REACH/10:.0f} cm", color="#0B7A54", fontsize=9, ha="left", va="center")
 ax.text(0, -D/2 - 40, "FRONT EDGE (120 cm, our side)", ha="center", va="top", fontsize=9, color="#5F5E5A")
 ax.text(-W/2 - 20, 0, "LEFT (96 cm)", rotation=90, ha="right", va="center", fontsize=9, color="#5F5E5A")
