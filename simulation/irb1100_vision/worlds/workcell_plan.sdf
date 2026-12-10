@@ -130,6 +130,16 @@
       </link>
     </model>
     <!-- start sheet: 9 x 9 cm paper, 4 markers 36 mm in its corners (3 mm white margin, IDs 0-3), directly under the wrist camera at the start pose -->
+    <!-- touch pin for the TCP touch test: Ø20 mm, 160 mm cylinder + 40 mm cone, 20 cm from the left table edge, centred on it (table 1.20 x 0.96, centre 0, 0.14) -->
+    <model name="touch_pin">
+      <static>true</static>
+      <pose>-0.40 0.14 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><pose>0 0 0.08 0 0 0</pose><geometry><cylinder><radius>0.01</radius><length>0.16</length></cylinder></geometry></collision>
+        <visual name="visual"><geometry><mesh><uri>package://irb1100_vision/meshes/touch_pin.stl</uri></mesh></geometry>
+          <material><ambient>0.75 0.75 0.78 1</ambient><diffuse>0.75 0.75 0.78 1</diffuse></material></visual>
+      </link>
+    </model>
     <model name="aruco_start_sheet">
       <static>true</static>
       <pose>0 -0.16 0.751 0 0 0</pose>

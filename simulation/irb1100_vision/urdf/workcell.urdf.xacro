@@ -11,7 +11,8 @@
   <xacro:arg name="cam_h" default="720"/>
   <xacro:arg name="cam_fps" default="15"/>
   <xacro:arg name="cam_tilt" default="0"/>
-  <xacro:arg name="cell" default="sim"/>   <!-- sim = the tested cell; plan = agreed real layout (80 cm table, start sheet, pallet + conveyor markers), world workcell_plan.sdf -->
+  <xacro:arg name="cell" default="sim"/>   <!-- sim = the tested cell; plan = real layout (120 x 96 cm table, start sheet, touch pin, pallet + conveyor markers), world workcell_plan.sdf -->
+  <xacro:arg name="pin" default="false"/>   <!-- true = touch pin held in the gripper for the TCP touch test (plan cell) -->
   <xacro:property name="plan" value="${'$(arg cell)' == 'plan'}"/>   <!-- wrist camera angle towards the gripper axis, deg: 0 = straight down, 25 = printed wedge -->
   <!-- home pose (rad): arm over the pallet, gripper pointing down. (TCP 0.9 m, 0.13 m above block tops, tool pointing down) -->
   <xacro:arg name="home_q" default="1.5708 0.0000 0.0000 0.0000 0.0000 0.0000"/>
@@ -72,14 +73,14 @@
     <origin xyz="0.20 0.00 ${tz}" rpy="0 0 0"/>
   </xacro:irb1100>
   </xacro:unless>
-  <!-- plan cell: table 0.80 x 0.80, robot 14 cm behind the centre facing -y, pallet 0.20 x 0.30 left; the conveyor is in worlds/workcell_plan.sdf (the boxes start on it).
-       Positions are placeholders until the real cell is measured (same as docs/aruco_layout_topview.png). -->
+  <!-- plan cell: real table 1.20 (x) x 0.96 (y), robot in its centre facing the front edge (-y). The start sheet (fixed, 30 cm in front of the robot) and the
+       touch pin (worlds/workcell_plan.sdf) are fixed; pallet and conveyor are placeholders, the robot finds them in the S2 scan. -->
   <xacro:if value="${plan}">
-    <xacro:static_box name="table_top" x="0" y="0" z="${tz-0.0125}" sx="0.8" sy="0.8" sz="0.025" mat="table_dark"/>
-    <xacro:static_box name="table_leg_fl" x="-0.37" y="-0.37" z="${(tz-0.025)/2}" sx="0.04" sy="0.04" sz="${tz-0.025}"/>
-    <xacro:static_box name="table_leg_fr" x="0.37"  y="-0.37" z="${(tz-0.025)/2}" sx="0.04" sy="0.04" sz="${tz-0.025}"/>
-    <xacro:static_box name="table_leg_bl" x="-0.37" y="0.37"  z="${(tz-0.025)/2}" sx="0.04" sy="0.04" sz="${tz-0.025}"/>
-    <xacro:static_box name="table_leg_br" x="0.37"  y="0.37"  z="${(tz-0.025)/2}" sx="0.04" sy="0.04" sz="${tz-0.025}"/>
+    <xacro:static_box name="table_top" x="0" y="0.14" z="${tz-0.0125}" sx="1.2" sy="0.96" sz="0.025" mat="table_dark"/>
+    <xacro:static_box name="table_leg_fl" x="-0.57" y="-0.31" z="${(tz-0.025)/2}" sx="0.04" sy="0.04" sz="${tz-0.025}"/>
+    <xacro:static_box name="table_leg_fr" x="0.57"  y="-0.31" z="${(tz-0.025)/2}" sx="0.04" sy="0.04" sz="${tz-0.025}"/>
+    <xacro:static_box name="table_leg_bl" x="-0.57" y="0.59"  z="${(tz-0.025)/2}" sx="0.04" sy="0.04" sz="${tz-0.025}"/>
+    <xacro:static_box name="table_leg_br" x="0.57"  y="0.59"  z="${(tz-0.025)/2}" sx="0.04" sy="0.04" sz="${tz-0.025}"/>
     <xacro:static_box name="pallet" x="-0.26" y="-0.10" z="${tz+0.01}" sx="0.20" sy="0.30" sz="0.02" mat="pallet_wood"/>
     <xacro:irb1100 parent="world">
       <origin xyz="0.00 0.14 ${tz}" rpy="0 0 ${-pi/2}"/>
@@ -96,6 +97,13 @@
     <joint name="cam3_link_to_cam_marker_45" type="fixed"><parent link="cam3_link"/><child link="cam_marker_45"/><origin xyz="0 -0.0688 0" rpy="${pi/2} 0 0"/></joint>
   </xacro:if>
   <xacro:zimmer_lwr50l parent="tool0" tcp_z="0.1275"/>
+  <!-- touch pin in the jaws (Ø20 mm, 160 mm cylinder + 40 mm cone), pointing out of the gripper; clamped 30 mm (placeholder) so the tip is 170 mm past gripper_tcp -->
+  <xacro:if value="$(arg pin)">
+    <link name="gripper_pin"><visual><geometry><mesh filename="package://irb1100_vision/meshes/touch_pin.stl"/></geometry><material name="pin_steel"><color rgba="0.75 0.75 0.78 1"/></material></visual></link>
+    <joint name="tcp_to_pin" type="fixed"><parent link="gripper_tcp"/><child link="gripper_pin"/><origin xyz="0 0 -0.03"/></joint>
+    <link name="pin_tip"/>
+    <joint name="pin_to_tip" type="fixed"><parent link="gripper_pin"/><child link="pin_tip"/><origin xyz="0 0 0.20"/></joint>
+  </xacro:if>
   <xacro:zed_wrist parent="gripper_link" name="cam3" right="$(arg cam_right)"
                    width="$(arg cam_w)" height="$(arg cam_h)" fps="$(arg cam_fps)" tilt_deg="$(arg cam_tilt)"/>   <!-- ZED Mini on the printed wrist mount (zed_wrist/) -->
 

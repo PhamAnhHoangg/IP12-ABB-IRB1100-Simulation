@@ -37,7 +37,8 @@ def generate_launch_description():
                  " cam_h:=", PythonExpression(["'360' if '", LaunchConfiguration("lite"), "'=='true' else '720'"]),
                  " cam_fps:=", PythonExpression(["'10' if '", LaunchConfiguration("lite"), "'=='true' else '15'"]),
                  " cam_tilt:=", LaunchConfiguration("cam_tilt"),
-                 " cell:=", LaunchConfiguration("cell")]), value_type=str)
+                 " cell:=", LaunchConfiguration("cell"),
+                 " pin:=", LaunchConfiguration("pin")]), value_type=str)
 
     gz = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(
@@ -98,6 +99,7 @@ def generate_launch_description():
         DeclareLaunchArgument("loops", default_value="1"),          # 0 = repeat forever
         DeclareLaunchArgument("detect", default_value="true"),      # colour box detector on the wrist camera
         DeclareLaunchArgument("cam_tilt", default_value="0"),       # wrist camera angle (deg): 0 straight down, 25 = printed wedge
+        DeclareLaunchArgument("pin", default_value="false"),        # true = touch pin in the gripper for the TCP touch test (scripts/check_touch_reach.py)
         DeclareLaunchArgument("cell", default_value="sim"),        # plan = agreed real layout (start sheet, pallet + conveyor markers); the pick sequence and scripts are tuned for sim
         DeclareLaunchArgument("gz_args", default_value=["-r ", PythonExpression(["'", world_plan, "' if '", LaunchConfiguration("cell"), "'=='plan' else '", world, "'"])]),
         # lets gz resolve package://irb1100_vision/meshes/...
