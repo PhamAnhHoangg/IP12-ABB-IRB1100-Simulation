@@ -24,13 +24,15 @@ The table the IRB 1100 stands on, as measured in Dec 2026. The robot is in the c
 | Touch test reach | pin to pin works straight down and tilted 30° from the robot side, back and front; not from the outer side (26 mm short). Check: `scripts/check_touch_reach.py` |
 | Side camera | 13 cm from the left edge, 18 cm from the front, 25 cm high |
 
-### Distances to every corner and edge (cm, straight line on the table)
+### Distance to each edge (cm, straight across; bold = closest edge)
 
-| From | front-left corner | front-right corner | back-left corner | back-right corner | front edge | back edge | left edge | right edge |
-|---|---|---|---|---|---|---|---|---|
-| Robot centre | 76.8 | 76.8 | 76.8 | 76.8 | 48 | 48 | 60 | 60 |
-| Touch pin | 52.0 | 110.9 | 52.0 | 110.9 | 48 | 48 | 20 | 100 |
-| Start sheet centre | 62.6 | 62.6 | 98.4 | 98.4 | 18 | 78 | 60 | 60 |
+| From | front edge | back edge | left edge | right edge |
+|---|---|---|---|---|
+| Robot centre | **48** | **48** | 60 | 60 |
+| Touch pin | 48 | 48 | **20** | 100 |
+| Start sheet centre | **18** | 78 | 60 | 60 |
+
+For gluing the paper: its edge is 13.5 cm from the front and 55.5 cm from the left and the right.
 
 Between the fixed objects: robot centre to start sheet 30 cm, robot centre to touch pin 40 cm, touch pin to start sheet 50 cm.
 
