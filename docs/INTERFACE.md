@@ -63,18 +63,16 @@ Both stamps are Unix time. If WP1 and WP2 run on the same Linux PC this is autom
 
 ## One-time calibration (both groups)
 
-1. WP2 prints `docs/print/aruco_square18.pdf` (100 %, check the 100 mm bar), cuts out the 18 x 18 cm square and glues it
-   flat on a plate. It lies on the table or pallet only while calibrating; afterwards it goes away.
-2. WP1 touches the centre of marker 0 (the middle one) with the TCP and reads x, y, z (mm), and the direction of the
-   "sheet x" arrow.
-3. WP1 moves the robot so the camera looks at the square from 25-35 cm, 20-35 deg off vertical (from the side, not
-   straight down: straight on is several times less accurate), all 5 markers in the picture, robot standing still.
-4. WP2 runs `aruco_locate.py` with those values (converted to `world`, metres) and checks the camera position
-   against the CAD value. Check again from two or three other arm poses; the result should stay the same.
+1. Axis check on the FlexPendant (revolution counters), then the TCP with the touch pin (ABB 4-point method; mean under 0.5 mm).
+2. WP2 prints `docs/print/aruco_start_sheet_9cm.pdf` (100 %, each black square must measure 36.0 mm), cuts out the 9 cm
+   sheet and glues it flat 30 cm in front of the robot. WP1 touches the sheet centre with the TCP and reads x, y, z (mm)
+   and the direction of the sheet's x arrow.
+3. WP1 moves the robot through 9 poses that look at the sheet from the side (not straight down), robot standing still
+   in each, and sends WP2 the robot pose for each picture. WP2 runs `cv2.calibrateHandEye` (PARK, checked with
+   DANIILIDIS) and `aruco_locate.py` for the camera position.
+4. Final check: the robot looks at or touches a known marker; the error must be under 2 mm.
 
-Daily check (no square needed): the 4 check markers (IDs 5-8, `docs/print/aruco_corners_100mm.pdf`) stay glued around the
-work area. WP1 measures each centre once with the TCP (into `config/aruco_corners.yaml`); after that the robot looks at
-any one of them and `aruco_locate.py -p layout:=corners` tells WP2 whether the camera has moved.
+Daily check: one picture of the start sheet with `aruco_locate.py`; if the camera moved more than 2 mm, redo step 3.
 
 ## Inside WP2 (ROS 2, for reference)
 

@@ -3,7 +3,7 @@
 """Camera position from ArUco markers whose place is known (your professor's method), one picture, all markers at once.
    ros2 run irb1100_vision aruco_locate.py                     # arm must look at the sheet; it does not move the arm
    ros2 run irb1100_vision aruco_locate.py --ros-args -p frames:=20 -p out:=$HOME/ip12_aruco.yaml
-   real cell, calibration square docs/print/aruco_square18.pdf (5 markers, the default layout; A4 sheet: -p layout:=sheet5):
+   real cell, start sheet docs/print/aruco_start_sheet_9cm.pdf (4 markers, IDs 0-3, the default layout start9; older: -p layout:=square18 / sheet5):
    ros2 run irb1100_vision aruco_locate.py --ros-args -p marker_xyz:="[x, y, z]" -p marker_yaw:=yaw
    check markers around the work area (config/aruco_corners.yaml, IDs 5-8, measured one by one with the TCP):
    ros2 run irb1100_vision aruco_locate.py --ros-args -p layout:=corners [-p corners_file:=/path/to/measured.yaml]
@@ -73,7 +73,7 @@ class Locate(Node):
         super().__init__("aruco_locate", parameter_overrides=[rclpy.parameter.Parameter("use_sim_time", value=True)])
         self.declare_parameter("frames", 10)
         self.declare_parameter("out", "")
-        self.declare_parameter("layout", "square18")       # square18 (18 x 18 cm), sheet5 (A4), single, corners
+        self.declare_parameter("layout", "start9")         # start9 (9 cm start sheet), square18 (18 x 18 cm), sheet5 (A4), single, corners
         self.declare_parameter("corners_file", "")          # layout corners: markers measured one by one (default config/aruco_corners.yaml)
         self.declare_parameter("side", SIDE)               # layout single: black square side (m), measure the print
         self.declare_parameter("marker_xyz", MARKER_XYZ)   # centre of marker 0 in world (m)

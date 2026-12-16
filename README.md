@@ -3,10 +3,10 @@
 [![Check robot model](../../actions/workflows/check-model.yml/badge.svg)](../../actions/workflows/check-model.yml)
 
 ROS 2 Jazzy workcell for the **IP12 palletising project** (HSRW): an ABB IRB 1100 robot with a Zimmer gripper,
-a square table and one camera: a ZED Mini on a 3D-printed mount on the gripper (wrist camera). It is used to check the camera view
-and to move the arm in simulation before the real setup is built.
+the real 120 x 96 cm table and one camera: a ZED Mini on a 3D-printed mount on the gripper, looking straight down (wrist camera). It is used to check the camera view,
+plan the calibration and move the arm in simulation before the real setup is built.
 
-![scene](docs/img/sim_workcell.png)
+![scene](docs/plan_cell_120x96.png)
 
 ## What is inside
 
@@ -14,9 +14,9 @@ and to move the arm in simulation before the real setup is built.
 |---|---|
 | ABB IRB 1100-4/0.58 (OmniCore) arm, 6 joints, ABB axis limits | ABB official CAD (STEP, rev04), converted to meshes |
 | Zimmer LWR50L-23-00006-A gripper | Zimmer CAD (STEP) for the look, datasheet numbers for collision and mass |
-| Table 1.1 m x 1.1 m, pallet | measured / assumed (see limits) |
+| Table 120 x 96 cm (`cell:=plan`, real size) or the older 1.1 m square test table (`cell:=sim`, default), pallet, conveyor | measured / placeholders (see limits) |
 | Launch files, controllers, camera bridge | this project |
-| 3D-printed ZED Mini wrist mount for the real LWR50L-23-00006-A gripper (7 parts, camera straight like the simulation; reprint the wedge at 25 deg to tilt it); in the simulation it is the wrist camera `cam3`, with Gazebo pictures | designed in this project, see [zed_wrist/](zed_wrist/README.md) |
+| 3D-printed ZED Mini wrist mount for the real LWR50L-23-00006-A gripper (7 parts, camera straight, same as the simulation); in the simulation it is the wrist camera `cam3`, with Gazebo pictures | designed in this project, see [zed_wrist/](zed_wrist/README.md) |
 
 ```
 simulation/irb1100_vision/   ROS 2 package (ament_cmake)
@@ -67,9 +67,7 @@ ros2 topic pub --once /arm_controller/joint_trajectory trajectory_msgs/msg/Joint
 
 Camera topics (wrist ZED Mini): `/cam3/left/image_raw`, `/cam3/right/image_raw` (+ `camera_info`). `stereo:=false` drops the right eye, `lite:=true` makes the pictures 640x360 at 10 fps.
 
-What the wrist camera sees with the gripper over the pallet (Gazebo, left eye): the jaws at the bottom of the picture, the pallet ahead.
 
-![wrist camera picture](docs/img/sim_cam3_wrist_view.png)
 
 ## Boxes, gripper, depth, detection, dataset, calibration (Gazebo)
 
@@ -83,47 +81,51 @@ The world has three 25 mm boxes on the table (red, blue, green) and the gripper 
 | Box positions (truth) | `/sim/box_red/pose`, `/sim/box_blue/pose`, `/sim/box_green/pose` |
 | Box detector | starts with the launch (`detect:=false` turns it off). Colour detection, depth at the box centre, then TF to the world frame: `/cam3/detections` (PoseArray, world), `/cam3/detections/markers` (cubes in RViz2), `/cam3/detections/image`. It logs the error against the truth: 1 to 3 mm when the arm is still. Give it YOLO weights with `-p model:=best.pt` (needs `pip install ultralytics`). |
 | YOLO dataset | `ros2 run irb1100_vision make_dataset.py --ros-args -p count:=300 -p out:=$HOME/ip12_dataset` moves the boxes and the arm to random spots and writes images + labels (boxes hidden behind others are left out). Then `yolo detect train data=$HOME/ip12_dataset/dataset.yaml model=yolov8n.pt` |
-| Hand-eye calibration | `ros2 run irb1100_vision handeye_calib.py` puts a checkerboard (9 x 6 squares of 20 mm) on the pallet, takes 15 views and runs `cv2.calibrateHandEye`. In Gazebo it finds the camera within about 1 mm and 0.3 deg of the CAD value and writes `~/ip12_handeye.yaml`. On the real robot the same steps give the real camera position for `urdf/zed_wrist.xacro`. |
-| ArUco camera position | `ros2 run irb1100_vision aruco_locate.py` with the arm looking at the 18 x 18 cm ArUco calibration square on the pallet (5 markers, IDs 0-4). Every marker it can see gives 4 corners with a known place on the square; one `solvePnP` over all of them gives where the camera is in robot coordinates and where it sits on the gripper, from a single picture. **Look at the square from 20-35 deg off vertical, not straight down**: straight on, tilt and distance mix up (5.9 mm), from 30 deg to the side it is 0.4 mm in Gazebo. Gazebo calibration pose: joints `2.4601 0.1024 0.7426 0.4463 1.1161 0.0925`. Print [`docs/print/aruco_square18.pdf`](docs/print/aruco_square18.pdf) at 100 % for the real cell and pass `-p marker_xyz:="[x, y, z]" -p marker_yaw:=...` (centre of marker 0, measured with the TCP). Other prints: `-p layout:=sheet5` (A4 sheet) or `-p layout:=single -p side:=0.1`. |
-| ArUco daily check | 4 markers (IDs 5-8, 100 mm) stay on the table around the work area for good. `ros2 run irb1100_vision aruco_locate.py --ros-args -p layout:=corners` with the robot looking at any one of them says whether the camera is still where the calibration put it: 1.1-1.2 mm from one marker in Gazebo. Their places and the poses that look at them are in [`config/aruco_corners.yaml`](simulation/irb1100_vision/config/aruco_corners.yaml); on the real cell replace them with what the TCP measured. Print: [`docs/print/aruco_corners_100mm.pdf`](docs/print/aruco_corners_100mm.pdf). |
+| Hand-eye calibration (`cell:=sim`) | `ros2 run irb1100_vision handeye_calib.py` puts a checkerboard (9 x 6 squares of 20 mm) on the pallet, takes 15 views and runs `cv2.calibrateHandEye`. In Gazebo it finds the camera within about 1 mm and 0.3 deg of the CAD value and writes `~/ip12_handeye.yaml`. The real cell uses the start sheet instead (see Real cell). |
+| ArUco camera position | `ros2 run irb1100_vision aruco_locate.py` with the arm looking at the start sheet (4 markers, IDs 0-3, the default `layout:=start9`). Every marker it sees gives 4 corners with a known place; one `solvePnP` over all of them gives where the camera is in robot coordinates from a single picture. Look from the side, not straight down: in Gazebo 1.7 mm from 30 deg to the side, 6.1 mm straight down. On the real cell pass `-p marker_xyz:="[x, y, z]" -p marker_yaw:=...` (sheet centre, measured with the TCP). Older layouts for `cell:=sim`: `square18`, `sheet5`, `single`, `corners`. |
 | Web API (WP3 interface) | `ros2 run irb1100_vision hmi_api.py` serves our part of the IP12 API catalogue on port 8000: camera health, scans, the scene (box poses from the point cloud, location, QR code reading with the reason when it fails), the robot model with GLB files for the 3D view, cell geometry, and WebSocket events. See [`docs/HMI_API.md`](docs/HMI_API.md). |
 | Boxes from the point cloud | `ros2 run irb1100_vision cloud_boxes.py` finds the boxes by shape alone (no colour, no model): point cloud to world frame, height map, flat box-sized patches. Gives centre and yaw on `/cam3/cloud_boxes`. In Gazebo: 0 to 1 mm and 1 to 2 deg off. |
 | Link to WP1 (robot control) | `ros2 run irb1100_vision udp_bridge.py --ros-args -p wp1_host:=<IP>` sends the boxes as UDP JSON in the robot base frame (mm, yaw in degrees) to port 5005, and with `-p pose_in:=true` turns WP1's robot pose (UDP 5006) into `/joint_states`. WP1 needs no ROS 2. |
 
-How the point cloud turns into box positions, step by step (Gazebo):
+How the point cloud turns into box positions, step by step (Gazebo, real-table cell, straight camera 30 cm over the conveyor). The three boxes come out 24-28 mm wide (true 25 mm) with their turn; the belt is flat but far too big to be a box. Script: [`docs/img/make_point_cloud_steps.py`](docs/img/make_point_cloud_steps.py).
 
 ![point cloud steps](docs/img/sim_point_cloud_steps.png)
 
-Wrist camera angle: the simulation now has the camera parallel to the gripper (`cam_tilt:=0`, the default), so it looks straight
-down when picking and nothing blocks the picture. `cam_tilt:=25` is the printed wedge (jaws in the picture). Same calibration
-square, Gazebo:
+Wrist camera angle: **straight** (`cam_tilt:=0`, the default), so the camera looks straight down when picking and the jaws are never in the picture. The 25 deg printed wedge (`cam_tilt:=25`) was tried and dropped because the jaws cover the bottom of the picture; it stays in the launch file only for comparison. A straight camera looking straight down at the start sheet mixes up tilt and distance, so calibration pictures are taken from the side (see below).
 
-| | Tilted 25 deg | Straight (0 deg) |
-|---|---|---|
-| Markers of the square in view | 5 | 5 from the calibration pose (3 from the hover pose: the camera sits 8 cm beside the gripper) |
-| ArUco calibration | 0.6 mm / 0.12 deg | 0.4 mm / 0.09 deg from 30 deg to the side; 5.9 mm straight down |
-| Checkerboard hand-eye (12 views) | 1-3 mm | 2.0 mm (with side views; 11 mm with straight-down views only) |
-| Boxes: point cloud / colour | 0-1 mm, 1 deg / 1-2 mm | 0-1 mm, 1 deg / 2 mm |
-| Jaws in the picture | yes | no (the gripper's jaw position tells whether a box is held) |
+## Real cell (plan): table, markers, calibration
 
-![camera angles](docs/img/sim_camera_tilt_comparison.png)
+`ros2 launch irb1100_vision gazebo.launch.py cell:=plan` loads it ([`worlds/workcell_plan.sdf`](simulation/irb1100_vision/worlds/workcell_plan.sdf)).
 
-Slides on this perception work and how the ArUco calibration setup was chosen: [`docs/IP12_WP2_perception_aruco.pptx`](docs/IP12_WP2_perception_aruco.pptx).
+| Part | Plan |
+|---|---|
+| Table | 120 x 96 cm, robot in the centre facing the front 120 cm edge. Model (STL), reach drawing and all distances to the nearest edges: [`docs/table/`](docs/table/README.md), view [`docs/plan_cell_120x96.png`](docs/plan_cell_120x96.png) |
+| Start sheet | 9 cm paper square, 4 markers (IDs 0-3, 36 mm, DICT_4X4_50), 30 cm in front of the robot. Print [`docs/print/aruco_start_sheet_9cm.pdf`](docs/print/aruco_start_sheet_9cm.pdf) at 100 % and check that each black square measures 36.0 mm (generator: [`make_start_sheet.py`](docs/print/make_start_sheet.py)). `aruco_locate.py` uses this layout by default |
+| Touch pin | Ø20 mm, 160 mm cylinder + 40 mm sharp cone, on the left, centred and 20 cm in from the 96 cm edge (centre of the pin). The same pin goes in the gripper (`pin:=true`) for the TCP touch test. `scripts/check_touch_reach.py` checks the reach: straight down and 30 deg from the robot side, back and front work, the outer side (table edge) does not |
+| Pallet, conveyor | not fixed: the robot finds them in the scan. 4 markers on the pallet corners (IDs 10-13), 4 next to the conveyor (IDs 20-23) |
+| Boxes | a 20 mm ID marker on every box: small boxes IDs 30-34, big boxes (4 small ones in size) IDs 35-39 |
+| Side camera | fixed, horizontal, on the left at wrist height (25 cm); it calibrates on IDs 40/41 on the last arm segment and ID 45 on the wrist camera housing and checks the gripper is straight down ([`docs/aruco_side_camera.png`](docs/aruco_side_camera.png)) |
 
-Whole pipeline (S1 calibrate, S2 scan, S3 point cloud, S4 place) and the WP4 positions and 3D models: [`docs/IP12_cell_pipeline.pptx`](docs/IP12_cell_pipeline.pptx), scan plans [`docs/scan_plans.png`](docs/scan_plans.png).
+What the wrist camera sees in the start pose (Gazebo, left eye, straight camera 30 cm above the sheet, joints `0.0826 0.4933 0.1313 0 0.9462 -3.0590` rad): the 4 sheet markers in the centre, a pallet and a conveyor marker at the edges, no jaws.
 
-Agreed real layout: a 9 cm paper start sheet with 4 markers (36 mm) in its corners in the centre (calibration; Gazebo: 1.7 mm seen 30° from the side, 6.1 mm straight down, `aruco_locate.py -p layout:=start9`), 4 markers on the pallet corners and 4 next to the conveyor (trace finders), a 20 mm ID marker on every box (IDs 30+), and a fixed horizontal side camera on the left that calibrates on two markers on the last arm segment (IDs 40, 41) and checks the gripper is straight down; it sits 25 cm high (wrist height), sees the wrist from the side and calibrates on IDs 40/41 and on ID 45 on the end of the wrist camera housing, in the normal pick pose ([`docs/aruco_side_camera.png`](docs/aruco_side_camera.png)). Each marker's own coordinate system linked to the calibration point: [`docs/aruco_frames_linked.png`](docs/aruco_frames_linked.png); how calibration works: [`docs/aruco_calibration_chain.png`](docs/aruco_calibration_chain.png). Side view with every marker: [`docs/aruco_side_view_all_markers.png`](docs/aruco_side_view_all_markers.png). Where to glue everything, in cm from the table edges: [`docs/aruco_placement_cm.png`](docs/aruco_placement_cm.png).
+![wrist camera picture](docs/img/sim_cam3_wrist_view.png)
 
-Real table (Dec 2026): 120 × 96 cm, robot in the centre facing the front 120 cm edge, start sheet 30 cm in front of it. On the left, centred and 20 cm in from the 96 cm edge, stands the touch pin (Ø20 mm, 160 mm cylinder + 40 mm sharp cone) for the TCP touch test; the same pin goes in the gripper (`pin:=true`). `scripts/check_touch_reach.py` checks the robot can touch pin tip to pin tip: straight down and tilted 30° from the robot side, back and front work, the outer side (table edge) does not. Pallet and conveyor are placeholders, the robot finds them in the scan. View: [`docs/plan_cell_120x96.png`](docs/plan_cell_120x96.png). Table model (STL), reach drawing and all the numbers: [`docs/table/`](docs/table/README.md).
-[`docs/IP12_WP2_aruco_layout.pptx`](docs/IP12_WP2_aruco_layout.pptx), drawing [`docs/aruco_layout_topview.png`](docs/aruco_layout_topview.png).
-The same cell runs in Gazebo with `ros2 launch irb1100_vision gazebo.launch.py cell:=plan`
-([`docs/aruco_layout_ros2.png`](docs/aruco_layout_ros2.png)). Start pose (camera 30 cm above the sheet, image lined up with the table; side camera picture on `/cam_side/image`):
-joints `0.0826 0.4933 0.1313 0 0.9462 -3.0590` rad. Pallet and conveyor positions are placeholders until the real cell is measured;
-the pick sequence, the box detector and the calibration scripts are still tuned for the default `cell:=sim`.
+Calibration order on the real robot (first time about half a day, then a short daily check):
+
+1. **Axis check**: the robot's revolution counters (OmniCore FlexPendant: Calibrate, Calibration Methods, Revolution Counters).
+2. **TCP with the touch pin**: ABB 4-point method, the gripper pin touches the table pin tip from 4 directions (down, robot side, back, front); mean error under 0.5 mm, max under 1 mm. First `tPin`, then `tGripper`. The table pin comes off afterwards.
+3. **Hand-eye with the start sheet**: 9 arm poses looking at the sheet from the side, `cv2.calibrateHandEye` with PARK, cross-checked with DANIILIDIS. 9 poses was chosen from a simulation of pose count against error (5 poses about 1.05 mm, 9 about 0.65 mm, 15 about 0.60 mm).
+4. **Final check**: touch or look at a known marker, under 2 mm.
+
+Daily check: one picture of the start sheet; if the camera moved more than 2 mm, redo step 3. The `cell:=sim` scripts below (`handeye_calib.py` with the checkerboard, `layout:=square18`, `sheet5`, `corners`) are the older Gazebo test setup and are kept for reference.
+
+Drawings: each marker's coordinate system linked to the calibration point [`docs/aruco_frames_linked.png`](docs/aruco_frames_linked.png), how calibration works [`docs/aruco_calibration_chain.png`](docs/aruco_calibration_chain.png), side view with every marker [`docs/aruco_side_view_all_markers.png`](docs/aruco_side_view_all_markers.png), where to glue everything in cm from the table edges [`docs/aruco_placement_cm.png`](docs/aruco_placement_cm.png), top view [`docs/aruco_layout_topview.png`](docs/aruco_layout_topview.png), RViz2 [`docs/aruco_layout_ros2.png`](docs/aruco_layout_ros2.png). Slides: [`docs/IP12_WP2_aruco_layout.pptx`](docs/IP12_WP2_aruco_layout.pptx), [`docs/IP12_WP2_perception_aruco.pptx`](docs/IP12_WP2_perception_aruco.pptx), whole pipeline (S1 calibrate, S2 scan, S3 point cloud, S4 place) [`docs/IP12_cell_pipeline.pptx`](docs/IP12_cell_pipeline.pptx), scan plans [`docs/scan_plans.png`](docs/scan_plans.png).
+
+Still open: the pick sequence and the box detector are tuned for the default `cell:=sim`; table height (0.75 m), adapter length and gripper mass are not measured yet.
 
 What WP1 and WP2 send each other (UDP messages, ports, units, frames, who does what) is in [`docs/INTERFACE.md`](docs/INTERFACE.md).
 
-What the detector sees with the arm over the pallet (Gazebo, left eye):
+What the wrist camera sees 30 cm over the conveyor (Gazebo, left eye, straight camera): the 4 conveyor markers (IDs 20-23) and the ID marker on each box (30-32), found with OpenCV ArUco.
 
 ![box detection](docs/img/sim_box_detection.png)
 
