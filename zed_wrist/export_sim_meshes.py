@@ -2,6 +2,8 @@
   ../simulation/irb1100_vision/meshes/zimmer_lwr50l.stl   real Zimmer gripper without the jaws (visual)
   ../simulation/irb1100_vision/meshes/zimmer_jaw_left/right.stl   the two jaws (open), left = +y
   ../simulation/irb1100_vision/meshes/zed_wrist_mount.stl the 7 printed parts, assembled
+  ../simulation/irb1100_vision/meshes/finger_left/right.stl  the 80 mm printed fingers (fingers.py), jaws open
+  ../simulation/irb1100_vision/meshes/calibration_spike.stl  the spike held between the fingers
 and prints the ZED Mini centre for urdf/zed_wrist.xacro.
 STEP frame (Y = gripper axis, jaws -Y, cable +Z, mating face at Y = 18) -> gripper_link (z to the jaws, cable -y, z = 0 at the mating face):
   x = -X, y = -Z, z = 18 - Y   (mm; the URDF scales by 0.001)"""
@@ -28,6 +30,9 @@ for x in jaws:  # STEP +Z side = gripper_link -y side
     mesh(x, f"{OUT}/zimmer_jaw_{'right' if x.bounding_box().center().Z > 0 else 'left'}.stl")
 parts = ["upper_ring_half_A", "upper_ring_half_B", "lower_ring_half_A", "lower_ring_half_B", "collar", "tilt_wedge", "zed_box"]
 mesh(Compound(children=[import_step(f"{p}.step") for p in parts]), f"{OUT}/zed_wrist_mount.stl")
+for n, side in (("finger_A", "right"), ("finger_B", "left")):   # finger_A is on the STEP +Z jaw = gripper_link -y = right
+    mesh(import_step(f"{n}.step"), f"{OUT}/finger_{side}.stl")
+mesh(import_step("calibration_spike.step"), f"{OUT}/calibration_spike.stl")
 cam = next(c for c in import_step("gripper_with_zed_wrist_parts.step").children if "ZED" in c.label)
 c = cam.bounding_box()
 print("ZED Mini centre in gripper_link (m):", (M[:3, :3] @ np.array([c.center().X, c.center().Y, c.center().Z]) + M[:3, 3]).round(2) / 1000,

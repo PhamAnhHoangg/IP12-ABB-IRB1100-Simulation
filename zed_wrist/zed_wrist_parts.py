@@ -2,8 +2,8 @@
 (gripper axis = Y, jaws toward -Y, cable loop on +Z, head slots and sensor slots on +-X):
   upper ring (2 halves, tongues in the head slots), lower ring (2 halves, keys in the sensor slots),
   collar (joins both rings on +X), tilt wedge (sets the camera angle), ZED box (bolted to the wedge).
-The box is printed level; the wedge between collar and box tilts it TILT_DEG towards the gripper axis, so the camera
-also sees the jaws. To try another angle, change TILT_DEG and reprint only the wedge (0 = level, a flat spacer).
+The box is printed level; the wedge between collar and box tilts it TILT_DEG (25) towards the gripper axis, so the camera
+sees the box between the fingers. To try another angle, change TILT_DEG and reprint only the wedge (0 = level, a flat spacer).
 Ring halves are split at x = 0 and go on from the sides (tongues and keys enter their slots straight in).
 Joints: upper ring = ear with a screw along X on the -Z side, lap joint with screws along Y on the cable (+Z) side;
 lower ring = ears with screws along X on both narrow sides. Collar and box screws run along X. All screws M3.
@@ -27,7 +27,7 @@ EAR_Z = 8.0                                 # each ring half's ear is 8 thick: s
 # ZED Mini 124.5 x 30.5 x 26.5 with 1 mm play, lenses down; collar 6 thick, 24 wide
 CAM_L, CAM_W, CAM_D, WALL = 125.5, 33.0, 27.5, 3.0   # width 33: 2.5 mm play so a screw head that sits proud does not press on the camera
 COL_T, COL_Z = 6.0, 12.0
-TILT_DEG = 0.0                              # camera tilt towards the gripper axis; only the wedge changes with it
+TILT_DEG = 25.0                             # camera tilt towards the gripper axis (25 = sees the box between the 80 mm fingers); only the wedge changes with it
 WEDGE_T0, WEDGE_Z, BOX_SCREW_Z = 5.0, 20.0, 16.0   # wedge thickness at its thin (lower) edge, half width; box screws at z +-16
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -82,14 +82,17 @@ collar -= hole(M3, "X", (ux, -5.0, 0), 30) + hole(M3, "X", (ux, 4.0, 0), 30)
 collar -= hole(6.4, "X", (ux + COL_T, -5.0, 0), 6.4) + hole(6.4, "X", (ux + COL_T, 4.0, 0), 6.4)  # 3.2 deep counterbores: these heads sit under the box wall
 collar -= hole(M3, "X", (lx, -71.0, 0), 30) + hole(M3, "X", (lx, -61.0, 0), 30)
 collar -= hole(M3_PILOT, "X", (ux + COL_T, -0.5, 8.5), 12) + hole(M3_PILOT, "X", (ux + COL_T, -0.5, -8.5), 12)  # box screws
-# ---- ZED box: inner wall bolted to the collar, lenses facing straight down, open bottom, lips under both ends
+# ---- ZED box: inner wall bolted to the collar, lenses facing down, open bottom without lips (the camera slides in from below),
+#      held by 2 M3 set screws through bosses on the outer wall (brass inserts in the bosses)
 bx0 = ux + COL_T
 cy0 = UR_Y0                                         # lens face height
 cx = bx0 + WALL + CAM_W / 2
 zbox = box(bx0, bx0 + CAM_W + 2 * WALL, cy0, cy0 + CAM_D + WALL, -CAM_L / 2 - WALL, CAM_L / 2 + WALL)
 zbox -= box(bx0 + WALL, bx0 + WALL + CAM_W, cy0 - 1, cy0 + CAM_D, -CAM_L / 2, CAM_L / 2)
 for s in (1, -1):
-    zbox += box(bx0, bx0 + CAM_W + 2 * WALL, cy0 - WALL, cy0, *sorted((s * (CAM_L / 2 - 6), s * (CAM_L / 2 + WALL))))   # lips
+    bo = bx0 + CAM_W + 2 * WALL                                                                                    # outer wall face
+    zbox += box(bo - 1, bo + 7, cy0 + 7, cy0 + 19, s * 40 - 6, s * 40 + 6)                                           # set-screw boss
+    zbox -= hole(M3_INSERT, "X", (bo + 7 - 5, cy0 + 13, s * 40), 12)                                                # insert + screw path into the cavity
     zbox -= box(cx - 7, cx + 7, cy0 + 8, cy0 + 18, *sorted((s * CAM_L / 2 - s, s * (CAM_L / 2 + WALL + 1))))           # USB-C window
     zbox -= hole(M3, "X", (bx0, -0.5, s * BOX_SCREW_Z), 10)
     zbox -= Pos(bx0 + WALL, -0.5, s * BOX_SCREW_Z) * Rot(0, -90, 0) * Cone(3.2, 1.5, 1.7, align=(Align.CENTER, Align.CENTER, Align.MIN))  # countersink inside
@@ -155,7 +158,7 @@ camera = place(box(cx - 15.25, cx + 15.25, cy0, cy0 + 26.5, -62.25, 62.25))
 assert not any(overlaps(camera, g) for g in grip) and all((camera & p) is None or abs((camera & p).volume) < 0.01 for p in parts.values())
 
 lens = place(Pos(cx, cy0, 0) * Box(0.01, 0.01, 0.01)).center()               # middle of the lens face
-for what, (tx, ty) in (("jaw tips", (0, -109.5)), ("between the jaws", (0, -95)), ("finger tips (40 mm fingers)", (0, -149.5)), ("a box 30 cm below the jaws", (0, -409.5))):
+for what, (tx, ty) in (("jaw tips", (0, -109.5)), ("between the jaws", (0, -95)), ("finger tips (80 mm fingers)", (0, -189.5)), ("a box 30 cm below the jaws", (0, -409.5))):
     off = degrees(atan2(lens.X - tx, lens.Y - ty)) - TILT_DEG
     print(f"{what}: {off:+.0f} deg off the lens axis (ZED Mini vertical half-FOV about 30), {hypot(lens.X - tx, lens.Y - ty):.0f} mm away")
 

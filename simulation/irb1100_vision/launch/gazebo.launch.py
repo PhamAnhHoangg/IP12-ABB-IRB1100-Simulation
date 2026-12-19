@@ -96,7 +96,7 @@ def generate_launch_description():
         DeclareLaunchArgument("sequence", default_value="false"),   # true = play the fixed pick order
         DeclareLaunchArgument("loops", default_value="1"),          # 0 = repeat forever
         DeclareLaunchArgument("detect", default_value="true"),      # colour box detector on the wrist camera
-        DeclareLaunchArgument("cam_tilt", default_value="0"),       # wrist camera angle (deg): 0 straight down, 25 = printed wedge
+        DeclareLaunchArgument("cam_tilt", default_value="25"),      # wrist camera angle (deg): 25 = printed wedge (sees the box between the fingers), 0 = straight
         DeclareLaunchArgument("pin", default_value="false"),        # true = touch pin in the gripper for the TCP touch test (scripts/check_touch_reach.py)
         DeclareLaunchArgument("cell", default_value="sim"),        # plan = agreed real layout (start sheet, pallet + conveyor markers); the pick sequence and scripts are tuned for sim
         DeclareLaunchArgument("gz_args", default_value=["-r ", PythonExpression(["'", world_plan, "' if '", LaunchConfiguration("cell"), "'=='plan' else '", world, "'"])]),

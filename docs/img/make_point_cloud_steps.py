@@ -51,5 +51,5 @@ ax[1, 1].text(0.5, 0.94, "conveyor belt: flat but 600 x 80 mm, not a box", trans
 fig.colorbar(s, ax=ax[1, 1], fraction=0.04, label="height above the table (mm)")
 for a in (ax[0, 1], ax[1, 0], ax[1, 1]):
     a.set_xlim(380, -360); a.set_ylim(40, 520)
-fig.suptitle("Point cloud to box positions (Gazebo, real-table cell, straight wrist camera 30 cm over the conveyor)", fontsize=12, x=0.02, ha="left")
+fig.suptitle("Point cloud to box positions (Gazebo, real-table cell, wrist camera tilted 25 deg, scan pose over the conveyor)", fontsize=12, x=0.02, ha="left")
 fig.tight_layout(); fig.savefig("sim_point_cloud_steps.png", facecolor="white"); print(len(found), [(round(c[2]), round(c[3] % 90)) for c in found])

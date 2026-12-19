@@ -3,7 +3,7 @@
 [![Check robot model](../../actions/workflows/check-model.yml/badge.svg)](../../actions/workflows/check-model.yml)
 
 ROS 2 Jazzy workcell for the **IP12 palletising project** (HSRW): an ABB IRB 1100 robot with a Zimmer gripper,
-the real 120 x 96 cm table and one camera: a ZED Mini on a 3D-printed mount on the gripper, looking straight down (wrist camera). It is used to check the camera view,
+the real 120 x 96 cm table and one camera: a ZED Mini on a 3D-printed mount on the gripper, tilted 25 deg so it sees the box between the 80 mm printed fingers (wrist camera). It is used to check the camera view,
 plan the calibration and move the arm in simulation before the real setup is built.
 
 | Calibration tool: start sheet + touch pin | Whole workbench simulation |
@@ -18,7 +18,7 @@ plan the calibration and move the arm in simulation before the real setup is bui
 | Zimmer LWR50L-23-00006-A gripper | Zimmer CAD (STEP) for the look, datasheet numbers for collision and mass |
 | Table 120 x 96 cm (`cell:=plan`, real size) or the older 1.1 m square test table (`cell:=sim`, default), pallet, conveyor | measured / placeholders (see limits) |
 | Launch files, controllers, camera bridge | this project |
-| 3D-printed ZED Mini wrist mount for the real LWR50L-23-00006-A gripper (7 parts, camera straight, same as the simulation); in the simulation it is the wrist camera `cam3`, with Gazebo pictures | designed in this project, see [zed_wrist/](zed_wrist/README.md) |
+| 3D-printed ZED Mini wrist mount for the real LWR50L-23-00006-A gripper (7 parts, camera tilted 25 deg, open-bottom camera box), 80 mm printed fingers and a calibration spike that the fingers hold; in the simulation it is the wrist camera `cam3`, with Gazebo pictures | designed in this project, see [zed_wrist/](zed_wrist/README.md) |
 
 ```
 simulation/irb1100_vision/   ROS 2 package (ament_cmake)
@@ -89,11 +89,11 @@ The world has three 25 mm boxes on the table (red, blue, green) and the gripper 
 | Boxes from the point cloud | `ros2 run irb1100_vision cloud_boxes.py` finds the boxes by shape alone (no colour, no model): point cloud to world frame, height map, flat box-sized patches. Gives centre and yaw on `/cam3/cloud_boxes`. In Gazebo: 0 to 1 mm and 1 to 2 deg off. |
 | Link to WP1 (robot control) | `ros2 run irb1100_vision udp_bridge.py --ros-args -p wp1_host:=<IP>` sends the boxes as UDP JSON in the robot base frame (mm, yaw in degrees) to port 5005, and with `-p pose_in:=true` turns WP1's robot pose (UDP 5006) into `/joint_states`. WP1 needs no ROS 2. |
 
-How the point cloud turns into box positions, step by step (Gazebo, real-table cell, straight camera 30 cm over the conveyor). The boxes come out 42-43 mm (true 40 x 40) and 78 x 39 mm (true 80 x 40) with their turn, the 3 mm height-map cells set the error; the belt is flat but far too big to be a box. Script: [`docs/img/make_point_cloud_steps.py`](docs/img/make_point_cloud_steps.py).
+How the point cloud turns into box positions, step by step (Gazebo, real-table cell, camera tilted 25 deg, scan pose over the conveyor). The boxes come out 42-43 mm (true 40 x 40) and 81 x 39 mm (true 80 x 40) with their turn, the 3 mm height-map cells set the error; the belt is flat but far too big to be a box. Script: [`docs/img/make_point_cloud_steps.py`](docs/img/make_point_cloud_steps.py).
 
 ![point cloud steps](docs/img/sim_point_cloud_steps.png)
 
-Wrist camera angle: **straight** (`cam_tilt:=0`, the default), so the camera looks straight down when picking and the jaws are never in the picture. The 25 deg printed wedge (`cam_tilt:=25`) was tried and dropped because the jaws cover the bottom of the picture; it stays in the launch file only for comparison. A straight camera looking straight down at the start sheet mixes up tilt and distance, so calibration pictures are taken from the side (see below).
+Wrist camera angle: **tilted 25 deg** towards the gripper axis (`cam_tilt:=25`, the default; `cam_tilt:=0` = straight). With the 80 mm fingers the camera has to look between them to see the box it grips, so the fingers stay in the lower half of every picture; scan and calibration poses put the target in the upper half. Checked in Gazebo: the start-sheet calibration works the same with the tilt (per picture 1-8 mm and 0.1-1.8 deg, 3 mm averaged over 8 poses; one pose lost the sheet behind the jaws).
 
 ## Real cell (plan): table, markers, calibration
 
@@ -103,13 +103,13 @@ Wrist camera angle: **straight** (`cam_tilt:=0`, the default), so the camera loo
 |---|---|
 | Table | 120 x 96 cm, robot in the centre facing the front 120 cm edge. Model (STL), reach drawing and all distances to the nearest edges: [`docs/table/`](docs/table/README.md), view [`docs/plan_cell_120x96.png`](docs/plan_cell_120x96.png) |
 | Start sheet | 9 cm paper square, 4 markers (IDs 0-3, 36 mm, DICT_4X4_50), 30 cm in front of the robot. Print [`docs/print/aruco_start_sheet_9cm.pdf`](docs/print/aruco_start_sheet_9cm.pdf) at 100 % and check that each black square measures 36.0 mm (generator: [`make_start_sheet.py`](docs/print/make_start_sheet.py)). `aruco_locate.py` uses this layout by default |
-| Touch pin | Ø20 mm, 160 mm cylinder + 40 mm sharp cone, on the left, centred and 20 cm in from the 96 cm edge (centre of the pin). The same pin goes in the gripper (`pin:=true`) for the TCP touch test. `scripts/check_touch_reach.py` checks the reach: straight down and 30 deg from the robot side, back and front work, the outer side (table edge) does not |
+| Touch pin | Ø20 mm, 160 mm cylinder + 40 mm sharp cone, on the left, centred and 20 cm in from the 96 cm edge (centre of the pin). For the TCP touch test the fingers hold the printed calibration spike (`pin:=true`, [`zed_wrist/fingers.py`](zed_wrist/fingers.py)): a 40 x 40 block with the box slots and a Ø10 spike, tip 67 mm below the finger tips. `scripts/check_touch_reach.py` checks the reach: straight down and 30 deg from the robot side, back and front work, the outer side (table edge) does not |
 | Pallet | 80 x 120 x 20 mm, room for 2 x 3 small boxes: 5 deck boards on 3 runners ([`meshes/pallet.stl`](simulation/irb1100_vision/meshes/pallet.stl)). It stands on a 16.8 x 20.8 cm marker paper with a 36 mm marker in each corner, outside the pallet (IDs 10-13). Not fixed: the robot finds it in the scan |
 | Conveyor | not fixed either; 4 markers on 5 cm plates next to the frame corners (IDs 20-23) |
 | Boxes | the team's CAD: small 40 x 40 x 20 mm ([`meshes/box40.stl`](simulation/irb1100_vision/meshes/box40.stl)), big 80 x 40 x 20 mm ([`meshes/box80.stl`](simulation/irb1100_vision/meshes/box80.stl)), finger slots in the sides. A 20 mm ID marker on top: small IDs 30-34, big IDs 35-39 |
 | Cameras | only the wrist ZED Mini (`cam3`); no fixed camera |
 
-What the wrist camera sees in the start pose (Gazebo, left eye, straight camera 30 cm above the sheet, joints `0.0826 0.4933 0.1313 0 0.9462 -3.0590` rad): the 4 sheet markers in the centre, a pallet and a conveyor marker at the edges, no jaws.
+What the wrist camera sees in the start pose (Gazebo, left eye, camera tilted 25 deg, about 31 cm from the sheet, joints `0.0826 0.4933 0.1313 0 1.10 -3.0590` rad): the 4 sheet markers in the upper half, a pallet and a conveyor marker beside them, the fingers in the lower half.
 
 ![wrist camera picture](docs/img/sim_cam3_wrist_view.png)
 
@@ -136,7 +136,7 @@ Still open: the pick sequence and the box detector are tuned for the default `ce
 
 What WP1 and WP2 send each other (UDP messages, ports, units, frames, who does what) is in [`docs/INTERFACE.md`](docs/INTERFACE.md).
 
-What the wrist camera sees 30 cm over the conveyor (Gazebo, left eye, straight camera): the 4 conveyor markers (IDs 20-23) and the ID marker on each box (30, 31 small, 35 big), found with OpenCV ArUco.
+What the wrist camera sees from the scan pose over the conveyor (Gazebo, left eye, camera tilted 25 deg, joints `0.9056 -0.0927 0.4994 0 0.95 2.4764` rad): the ID marker on each box (30, 31 small, 35 big), found with OpenCV ArUco. The conveyor corner markers are too oblique from here; read them from a second pose.
 
 ![box detection](docs/img/sim_box_detection.png)
 
@@ -183,7 +183,7 @@ Simulator images are for testing the pipeline only; training images must come fr
 ## ZED Mini wrist mount (3D printed)
 
 A seven-part mount that clamps the ZED Mini onto the gripper: the upper ring locks into the side slots of the gripper head,
-the lower ring keys into the sensor slots of the body, and a collar with a flat spacer (TILT_DEG = 0) carries the camera box, so the camera looks straight down like in the simulation. Files, screw list, assembly
+the lower ring keys into the sensor slots of the body, and a collar with a 25 deg wedge (TILT_DEG = 25) carries the camera box, so the camera sees the box between the fingers like in the simulation. The box has an open bottom without lips: the camera slides in from below and 2 M3 set screws hold it. The 80 mm fingers and the calibration spike are in [`zed_wrist/fingers.py`](zed_wrist/fingers.py). Files, screw list, assembly
 steps and print settings are in [zed_wrist/README.md](zed_wrist/README.md).
 
 ![ZED wrist exploded view](zed_wrist/drawings/exploded_assembly.png)
@@ -192,7 +192,7 @@ In the simulation the mount and the camera sit on the real gripper model as `cam
 
 ![Cam 3 in RViz2](zed_wrist/drawings/rviz_cam3_on_gripper.png)
 
-Wrist clearance (simulation, gripper mounted straight on the flange): the camera box stays clear of the forearm for
+Wrist clearance (simulation, gripper mounted straight on the flange, measured with the straight camera; not rechecked for the 25 deg box): the camera box stays clear of the forearm for
 joint_5 between about -90 and +100 deg at any joint_6 angle. Past that it can touch the forearm at some joint_6 angles
 (the bare gripper alone is clear to about +-110 deg). The real LWR50F head moves everything further out, so the real limit is a bit wider.
 

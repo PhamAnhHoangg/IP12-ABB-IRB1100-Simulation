@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""(helper) Can the gripper's touch pin reach the table touch pin?   (no ROS needed: pip install xacro numpy scipy)
+"""(helper) Can the spike in the gripper's fingers reach the table touch pin?   (no ROS needed: pip install xacro numpy scipy)
 
   python3 scripts/check_touch_reach.py
 
 Plan cell with the pin in the jaws (cell:=plan pin:=true). Solves IK so pin_tip sits 1 mm above the table pin's tip
 (-0.40, 0.14, table + 0.20), once pointing straight down and from 4 sides tilted 30 deg, like ABB's 4-point TCP method.
-Result with the placeholder 30 mm clamp: all reachable except from the outer side (table edge), so use down + robot, back and front sides.
+Result with the printed spike in the 80 mm fingers (tip 147 mm past the jaw tips): all reachable except from the outer side (table edge), so use down + robot, back and front sides.
 """
 import math, os, sys, types, xml.etree.ElementTree as ET
 import numpy as np

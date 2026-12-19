@@ -2,13 +2,14 @@
 
 Holds the ZED Mini camera on the Zimmer LWR50L-23-00006-A gripper. It clamps onto the gripper itself:
 the upper ring locks into the two side slots of the gripper head, the lower ring keys into the two sensor slots of the body,
-and a collar joins both rings. The wedge on the collar carries the camera box. The files are printed at `TILT_DEG = 0`, the same
-as the simulation: the wedge is a flat 5 mm spacer and the camera looks parallel to the gripper (straight down when picking,
-jaws outside the picture). To try another angle, change `TILT_DEG` in `zed_wrist_parts.py`, run it, and reprint only the wedge
-(25 = the earlier wedge, camera turned towards the gripper axis so the jaws are in the picture; simulation: `cam_tilt:=25`).
+and a collar joins both rings. The wedge on the collar carries the camera box. The files are printed at `TILT_DEG = 25`, the same
+as the simulation (`cam_tilt:=25`): the camera is turned towards the gripper axis so it sees the box between the 80 mm fingers.
+The box has an open bottom without lips, so the camera slides in from below; two M3 set screws in bosses on the outer wall hold it.
+For another angle change `TILT_DEG` in `zed_wrist_parts.py`, run it, and reprint the wedge (0 = a flat 5 mm spacer, camera straight).
 
-What the camera sees at 0 deg (ZED Mini sees about +-30 deg in this direction): jaw tips 39 deg off the lens axis (outside the
-picture), a box 30 cm below the jaws 11 deg off. At 25 deg: jaw tips 15 deg off (in the picture), the box 14 deg off on the other side.
+What the camera sees at 25 deg (ZED Mini sees about +-30 deg in this direction): jaw tips 15 deg off the lens axis, the tips of the
+80 mm fingers on the lens axis (189 mm away), a box 30 cm below the jaws 14 deg off. So the fingers are always in the lower half of the
+picture: put scan and calibration targets in the upper half.
 
 ![exploded view](drawings/exploded_assembly.png)
 
@@ -16,7 +17,7 @@ In the simulation (RViz2) the mount and the camera sit on the real gripper model
 
 ![Cam 3 in RViz2](drawings/rviz_cam3_on_gripper.png)
 
-Wrist clearance (simulation, gripper mounted straight on the flange): the camera box stays clear of the forearm for
+Wrist clearance (simulation, gripper mounted straight on the flange, measured with the straight camera; not rechecked for the 25 deg box): the camera box stays clear of the forearm for
 joint_5 between about -90 and +100 deg at any joint_6 angle. Past that it can touch the forearm at some joint_6 angles
 (the bare gripper alone is clear to about +-110 deg). The real LWR50F head moves everything further out, so the real limit is a bit wider.
 
@@ -29,8 +30,10 @@ joint_5 between about -90 and +100 deg at any joint_6 angle. Past that it can to
 | Lower ring half A | `lower_ring_half_A.stl/.step` | flat end down | none |
 | Lower ring half B | `lower_ring_half_B.stl/.step` | flat end down | none |
 | Collar | `collar.stl/.step` | on a large flat side | none |
-| Tilt wedge (0 deg = flat 5 mm spacer) | `tilt_wedge.stl/.step` | collar side down | none |
-| ZED box | `zed_box.stl/.step` | upside down, top on the bed | none |
+| Tilt wedge (25 deg) | `tilt_wedge.stl/.step` | collar side down | none |
+| ZED box (open bottom, no lips, 2 set-screw bosses) | `zed_box.stl/.step` | upside down, top on the bed | none |
+| Finger A and B (80 mm) | `finger_A/B.stl/.step` | on its side | none |
+| Calibration spike | `calibration_spike.stl/.step` | block on the bed, spike up | none |
 
 The STL files are already laid flat for the slicer. The STEP files are in the assembled position (gripper coordinates, Y = gripper axis).
 `gripper_with_zed_wrist_parts.step` is the whole assembly: Zimmer gripper, the seven parts and a ZED Mini outline. Open it in Fusion to see the fit.
@@ -53,9 +56,11 @@ First print of the mount parts on one plate: 3 h 2 min, 79 g of filament.
 | Collar to lower ring | M3 x 10 | 2 | brass insert in the ring boss |
 | Wedge to collar (counterbored, heads sit under the box) | M3 x 6 | 2 | the plastic (pilot hole) |
 | Box to wedge, from inside the box | M3 x 8 countersunk | 2 | the plastic (pilot hole) |
+| Camera set screws (press on the camera's side, tighten gently) | M3 x 10 set screw, plastic tip or a printed pad | 2 | brass insert in the box boss |
+| Fingers to jaws | M4 x 12 (the jaws are threaded M4), plus the Ø3 dowel | 4 | the jaw |
 
-Total: 5 x M3x12, 2 x M3x10, 2 x M3x8, 2 x M3x6, 2 x M3x8 countersunk, and 7 melt-in M3 x 5.7 brass inserts
-(Ruthex style, 3 in the ear joints and 4 in the ring bosses for the collar).
+Total: 5 x M3x12, 2 x M3x10, 2 x M3x8, 2 x M3x6, 2 x M3x8 countersunk, 2 x M3x10 set screws, 4 x M4x12, and 9 melt-in M3 x 5.7
+brass inserts (Ruthex style, 3 in the ear joints, 4 in the ring bosses for the collar, 2 in the box bosses).
 
 Holes: 3.4 mm = clearance, 2.5 mm = pilot for an M3 screw cut into the plastic, 4.0 mm x 6.5 deep = insert
 (check the hole size on your insert's data sheet; change `M3_INSERT` in `zed_wrist_parts.py` if it differs).
@@ -70,7 +75,8 @@ pilot holes because the plastic there is too thin around a 4 mm insert hole.
 3. Collar onto both ring bosses.
 4. Wedge onto the collar, thin edge down (towards the jaws), two screws in its counterbores.
 5. Box onto the wedge (screws from inside the box).
-6. Camera in from below, held with a strap or foam tape (2.5 mm side play).
+6. Camera in from below, then the two set screws through the box bosses, just snug (2.5 mm side play).
+7. Fingers onto the jaws: each sits on the jaw's outer face over its two Ø7 bosses, 2 x M4 through the counterbores, dowel in the middle hole.
 
 ## Blueprints
 
@@ -83,9 +89,19 @@ First-angle projection (ISO E / DIN), one scale per sheet, all mm.
 | ![collar](blueprints/collar.png) | ![tilt wedge](blueprints/tilt_wedge.png) |
 | ![ZED box](blueprints/zed_box.png) | |
 
+## Fingers and calibration spike
+
+`fingers.py` builds both from the gripper CAD and checks them against it.
+
+- **Fingers:** 80 mm below the jaw tips (Zimmer's maximum finger length). The tips are 14 mm wide and 4 mm thick and drop into the 18 mm side slots of the team's boxes. With the jaws open the tips are 41 mm apart, so a 40 mm box fits between them. On a box the tips close to the slot bottoms (31 mm apart), which uses 5 of the 10 mm stroke per jaw. Each finger is about 16 g of PLA (Zimmer allows 0.1 kg).
+- **Calibration spike:** a 40 x 40 x 20 block with the same side slots, so the fingers hold it exactly like a box, and a Ø10 spike with a 15 mm cone. The tip is 67 mm below the finger tips (147 mm below the jaw tips, 289.8 mm from the robot flange including the 15.3 mm LWR50F head). It points at the table spike for the TCP touch test.
+- `gripper_with_fingers_and_spike.step` is the whole tool (gripper, mount, camera outline, fingers, spike) for a look in Fusion.
+
+Not test-printed yet: print one finger first and check it on the jaw (boss seats, M4 holes, dowel).
+
 ## Rebuild
 
-Needs `pip install build123d trimesh matplotlib`. The scripts read the gripper CAD `LWR50L-23-00006-A.stp` in this folder
+Needs `pip install build123d==0.13.0 trimesh matplotlib` (newer build123d no longer ships OCP). The scripts read the gripper CAD `LWR50L-23-00006-A.stp` in this folder
 (Zimmer Group, see credits below). Then:
 
 ```bash
@@ -93,7 +109,8 @@ python3 zed_wrist_parts.py   # parts (STEP + print-ready STL), collision checks 
 python3 blueprint.py         # blueprints/*.png
 python3 drawings.py          # drawings/*.png incl. exploded view
 python3 plate.py             # plate_all_parts.3mf / .stl
-python3 export_sim_meshes.py # gripper + mount meshes for the ROS simulation (Cam 3 in RViz2)
+python3 fingers.py           # 80 mm fingers + calibration spike (STEP + STL), checks against the gripper
+python3 export_sim_meshes.py # gripper, mount, finger and spike meshes for the ROS simulation (Cam 3 in RViz2)
 ```
 
 ## Known limits

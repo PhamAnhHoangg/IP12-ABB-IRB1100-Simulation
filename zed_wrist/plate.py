@@ -2,8 +2,8 @@
 import trimesh
 from trimesh.transformations import rotation_matrix
 # name, (x, y) of the part's lower-left corner on the bed, turned 90 deg?
-LAYOUT = [("zed_box", 0, 0, False), ("upper_ring_half_A", 44, 0, False), ("upper_ring_half_B", 109, 0, False),
-          ("collar", 168, 0, False), ("lower_ring_half_A", 0, 136.5, True), ("lower_ring_half_B", 87, 136.5, True),
+LAYOUT = [("zed_box", 0, 0, False), ("upper_ring_half_A", 51, 0, False), ("upper_ring_half_B", 116, 0, False),
+          ("collar", 175, 0, False), ("lower_ring_half_A", 0, 136.5, True), ("lower_ring_half_B", 87, 136.5, True),
           ("tilt_wedge", 174, 136.5, False)]
 BED = 220
 scene, meshes = trimesh.Scene(), []

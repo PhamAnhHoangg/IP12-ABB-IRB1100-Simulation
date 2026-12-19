@@ -10,7 +10,7 @@
   <xacro:arg name="cam_w" default="1280"/>   <!-- camera picture size / rate: lower = lighter for slow PCs (launch: lite:=true) -->
   <xacro:arg name="cam_h" default="720"/>
   <xacro:arg name="cam_fps" default="15"/>
-  <xacro:arg name="cam_tilt" default="0"/>
+  <xacro:arg name="cam_tilt" default="25"/>
   <xacro:arg name="cell" default="sim"/>   <!-- sim = the tested cell; plan = real layout (120 x 96 cm table, start sheet, touch pin, pallet + conveyor markers), world workcell_plan.sdf -->
   <xacro:arg name="pin" default="false"/>   <!-- true = touch pin held in the gripper for the TCP touch test (plan cell) -->
   <xacro:property name="plan" value="${'$(arg cell)' == 'plan'}"/>   <!-- wrist camera angle towards the gripper axis, deg: 0 = straight down, 25 = printed wedge -->
@@ -93,12 +93,12 @@
     </xacro:irb1100>
   </xacro:if>
   <xacro:zimmer_lwr50l parent="tool0" tcp_z="0.1275"/>
-  <!-- touch pin in the jaws (Ø20 mm, 160 mm cylinder + 40 mm cone), pointing out of the gripper; clamped 30 mm (placeholder) so the tip is 170 mm past gripper_tcp -->
+  <!-- calibration spike between the 80 mm fingers (zed_wrist/fingers.py): a 40 x 40 block with the box slots + Ø10 spike, tip 67 mm past the finger tips -->
   <xacro:if value="$(arg pin)">
-    <link name="gripper_pin"><visual><geometry><mesh filename="package://irb1100_vision/meshes/touch_pin.stl"/></geometry><material name="pin_steel"><color rgba="0.75 0.75 0.78 1"/></material></visual></link>
-    <joint name="tcp_to_pin" type="fixed"><parent link="gripper_tcp"/><child link="gripper_pin"/><origin xyz="0 0 -0.03"/></joint>
+    <link name="gripper_pin"><visual><geometry><mesh filename="package://irb1100_vision/meshes/calibration_spike.stl" scale="0.001 0.001 0.001"/></geometry><material name="spike_print"><color rgba="0.20 0.55 0.35 1"/></material></visual></link>
+    <joint name="gripper_to_pin" type="fixed"><parent link="gripper_link"/><child link="gripper_pin"/><origin xyz="0 0 0"/></joint>
     <link name="pin_tip"/>
-    <joint name="pin_to_tip" type="fixed"><parent link="gripper_pin"/><child link="pin_tip"/><origin xyz="0 0 0.20"/></joint>
+    <joint name="pin_to_tip" type="fixed"><parent link="gripper_pin"/><child link="pin_tip"/><origin xyz="0 0 0.2745"/></joint>
   </xacro:if>
   <xacro:zed_wrist parent="gripper_link" name="cam3" right="$(arg cam_right)"
                    width="$(arg cam_w)" height="$(arg cam_h)" fps="$(arg cam_fps)" tilt_deg="$(arg cam_tilt)"/>   <!-- ZED Mini on the printed wrist mount (zed_wrist/) -->
