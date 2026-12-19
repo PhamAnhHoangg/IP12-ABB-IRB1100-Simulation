@@ -6,7 +6,9 @@ ROS 2 Jazzy workcell for the **IP12 palletising project** (HSRW): an ABB IRB 110
 the real 120 x 96 cm table and one camera: a ZED Mini on a 3D-printed mount on the gripper, looking straight down (wrist camera). It is used to check the camera view,
 plan the calibration and move the arm in simulation before the real setup is built.
 
-![scene](docs/plan_cell_120x96.png)
+| Calibration tool: start sheet + touch pin | Whole workbench simulation |
+|---|---|
+| ![calibration tool](docs/table/gazebo_view.png) | ![whole workbench](docs/plan_cell_120x96.png) |
 
 ## What is inside
 
@@ -115,7 +117,7 @@ Fixed coordinates of the robot centre, the 4 start-sheet markers and the touch p
 
 ![fixed coordinates](docs/cell_fixed_coordinates.png)
 
-| Calibration setup (start sheet + touch pin) | Markers on the pallet paper, conveyor and boxes |
+| Calibration tool: start sheet + touch pin | Whole workbench: markers on the pallet paper, conveyor and boxes |
 |---|---|
 | ![calibration setup](docs/cell_calibration_setup.png) | ![markers](docs/cell_markers_pallet_conveyor.png) |
 
