@@ -22,7 +22,6 @@ The table the IRB 1100 stands on, as measured in Dec 2026. The robot is in the c
 | Touch pin | Ø2 cm, 16 cm cylinder + 4 cm sharp cone (tip 20 cm above the table); 20 cm from the left edge, centred front-back; 40 cm from the robot centre, 50 cm from the sheet centre |
 | Gripper pin (touch test) | same pin in the jaws; tip about 17 cm past the gripper tip (placeholder clamp depth 3 cm) |
 | Touch test reach | pin to pin works straight down and tilted 30° from the robot side, back and front; not from the outer side (26 mm short). Check: `scripts/check_touch_reach.py` |
-| Side camera | 13 cm from the left edge, 18 cm from the front, 25 cm high |
 
 ### Distance to each edge (cm, straight across; bold = closest edge)
 

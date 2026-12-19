@@ -104,7 +104,7 @@ Wrist camera angle: **straight** (`cam_tilt:=0`, the default), so the camera loo
 | Touch pin | Ø20 mm, 160 mm cylinder + 40 mm sharp cone, on the left, centred and 20 cm in from the 96 cm edge (centre of the pin). The same pin goes in the gripper (`pin:=true`) for the TCP touch test. `scripts/check_touch_reach.py` checks the reach: straight down and 30 deg from the robot side, back and front work, the outer side (table edge) does not |
 | Pallet, conveyor | not fixed: the robot finds them in the scan. 4 markers on the pallet corners (IDs 10-13), 4 next to the conveyor (IDs 20-23) |
 | Boxes | a 20 mm ID marker on every box: small boxes IDs 30-34, big boxes (4 small ones in size) IDs 35-39 |
-| Side camera | fixed, horizontal, on the left at wrist height (25 cm); it calibrates on IDs 40/41 on the last arm segment and ID 45 on the wrist camera housing and checks the gripper is straight down ([`docs/aruco_side_camera.png`](docs/aruco_side_camera.png)) |
+| Cameras | only the wrist ZED Mini (`cam3`); no fixed camera |
 
 What the wrist camera sees in the start pose (Gazebo, left eye, straight camera 30 cm above the sheet, joints `0.0826 0.4933 0.1313 0 0.9462 -3.0590` rad): the 4 sheet markers in the centre, a pallet and a conveyor marker at the edges, no jaws.
 
@@ -119,7 +119,7 @@ Calibration order on the real robot (first time about half a day, then a short d
 
 Daily check: one picture of the start sheet; if the camera moved more than 2 mm, redo step 3. The `cell:=sim` scripts below (`handeye_calib.py` with the checkerboard, `layout:=square18`, `sheet5`, `corners`) are the older Gazebo test setup and are kept for reference.
 
-Drawings: each marker's coordinate system linked to the calibration point [`docs/aruco_frames_linked.png`](docs/aruco_frames_linked.png), how calibration works [`docs/aruco_calibration_chain.png`](docs/aruco_calibration_chain.png), side view with every marker [`docs/aruco_side_view_all_markers.png`](docs/aruco_side_view_all_markers.png), where to glue everything in cm from the table edges [`docs/aruco_placement_cm.png`](docs/aruco_placement_cm.png), top view [`docs/aruco_layout_topview.png`](docs/aruco_layout_topview.png), RViz2 [`docs/aruco_layout_ros2.png`](docs/aruco_layout_ros2.png). Slides: [`docs/IP12_WP2_aruco_layout.pptx`](docs/IP12_WP2_aruco_layout.pptx), [`docs/IP12_WP2_perception_aruco.pptx`](docs/IP12_WP2_perception_aruco.pptx), whole pipeline (S1 calibrate, S2 scan, S3 point cloud, S4 place) [`docs/IP12_cell_pipeline.pptx`](docs/IP12_cell_pipeline.pptx), scan plans [`docs/scan_plans.png`](docs/scan_plans.png).
+Drawings: each marker's coordinate system linked to the calibration point [`docs/aruco_frames_linked.png`](docs/aruco_frames_linked.png), how calibration works [`docs/aruco_calibration_chain.png`](docs/aruco_calibration_chain.png), where to glue everything in cm from the table edges [`docs/aruco_placement_cm.png`](docs/aruco_placement_cm.png), RViz2 [`docs/aruco_layout_ros2.png`](docs/aruco_layout_ros2.png). Slides: [`docs/IP12_WP2_aruco_layout.pptx`](docs/IP12_WP2_aruco_layout.pptx), [`docs/IP12_WP2_perception_aruco.pptx`](docs/IP12_WP2_perception_aruco.pptx), whole pipeline (S1 calibrate, S2 scan, S3 point cloud, S4 place) [`docs/IP12_cell_pipeline.pptx`](docs/IP12_cell_pipeline.pptx), scan plans [`docs/scan_plans.png`](docs/scan_plans.png).
 
 Still open: the pick sequence and the box detector are tuned for the default `cell:=sim`; table height (0.75 m), adapter length and gripper mass are not measured yet.
 
