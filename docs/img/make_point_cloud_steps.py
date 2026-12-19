@@ -24,11 +24,11 @@ keep = (hgt > 4) & ~base
 s = top(ax[1, 0], keep, "3. Drop the table (below 4 mm) and the robot\n    base: only what sticks up is left")
 ax[1, 0].scatter(pw[base & (hgt > 4), 1] * 1000, pw[base & (hgt > 4), 0] * 1000, c="0.75", s=0.4, rasterized=True)
 fig.colorbar(s, ax=ax[1, 0], fraction=0.04, label="height above the table (mm)")
-# 4. height map, 3 mm cells; a box top = a flat patch about 25 x 25 mm that stands above its surroundings
+# 4. height map, 3 mm cells; a box top = a flat patch of 40 x 40 or 80 x 40 mm that stands above its surroundings
 C = 0.003; x0, y0 = pw[keep, 0].min(), pw[keep, 1].min()
 ix = ((pw[keep, 0] - x0) / C).astype(int); iy = ((pw[keep, 1] - y0) / C).astype(int)
 hm = np.zeros((ix.max() + 1, iy.max() + 1)); np.maximum.at(hm, (ix, iy), hgt[keep])
-s = top(ax[1, 1], keep, "4. Height map, 3 mm cells: a flat 25 x 25 mm patch\n    above the belt is a box top; centre, height and turn read off")
+s = top(ax[1, 1], keep, "4. Height map, 3 mm cells: a flat 40 x 40 or 80 x 40 mm patch\n    above the belt is a box top; centre, height and turn read off")
 belt = np.median(hm[hm > 0]); top_mask = hm > belt + 10                # higher than the belt by more than 10 mm
 lab, n = ndimage.label(ndimage.binary_opening(top_mask, iterations=1))
 found = []
@@ -38,13 +38,14 @@ for k in range(1, n + 1):
     pts = (cells * C + [x0, y0]).astype(np.float32)
     (cy, cx), (w, h), ang = cv2.minAreaRect(pts[:, ::-1])          # (y, x) order for the drawing
     size = (w + h) / 2 * 1000
-    if not 18 < size < 35: continue
+    lo, hi = sorted((w * 1000, h * 1000))
+    if not (30 < lo < 50 and 30 < hi < 95): continue
     found.append((cx, cy, size, ang, hm[lab == k].max()))
     box = cv2.boxPoints(((cy, cx), (w, h), ang)) * 1000
     ax[1, 1].fill(box[:, 0], box[:, 1], fill=False, ec="k", lw=1.5)
     yaw = (-ang) % 90; yaw = yaw - 90 if yaw > 45 else yaw; print(round(cx, 3), round(cy, 3), round(size), round(yaw))
     up = 1 if len(found) % 2 else -1
-    ax[1, 1].annotate(f"box: {size:.0f} mm,\nturned {yaw:+.0f}\u00b0", (cy * 1000, cx * 1000), xytext=(cy * 1000, cx * 1000 + 90 * up),
+    ax[1, 1].annotate(f"box: {hi:.0f} x {lo:.0f} mm,\nturned {yaw:+.0f}\u00b0", (cy * 1000, cx * 1000), xytext=(cy * 1000, cx * 1000 + 90 * up),
                       ha="center", fontsize=8.5, arrowprops=dict(arrowstyle="-", lw=0.8), bbox=dict(fc="white", ec="none", pad=1))
 ax[1, 1].text(0.5, 0.94, "conveyor belt: flat but 600 x 80 mm, not a box", transform=ax[1, 1].transAxes, ha="center", fontsize=8.5, bbox=dict(fc="white", ec="none", pad=1))
 fig.colorbar(s, ax=ax[1, 1], fraction=0.04, label="height above the table (mm)")
