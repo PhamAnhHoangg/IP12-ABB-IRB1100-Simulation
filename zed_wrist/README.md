@@ -33,7 +33,7 @@ joint_5 between about -90 and +100 deg at any joint_6 angle. Past that it can to
 | Tilt wedge (25 deg) | `tilt_wedge.stl/.step` | collar side down | none |
 | ZED box (open bottom, no lips, 2 set-screw bosses) | `zed_box.stl/.step` | upside down, top on the bed | none |
 | Finger A and B (80 mm) | `finger_A/B.stl/.step` | on its side | none |
-| Calibration spike | `calibration_spike.stl/.step` | block on the bed, spike up | none |
+| Spike finger (TCP test) | `spike_finger.stl/.step` | on its side | a little under the spike |
 
 The STL files are already laid flat for the slicer. The STEP files are in the assembled position (gripper coordinates, Y = gripper axis).
 `gripper_with_zed_wrist_parts.step` is the whole assembly: Zimmer gripper, the seven parts and a ZED Mini outline. Open it in Fusion to see the fit.
@@ -89,13 +89,13 @@ First-angle projection (ISO E / DIN), one scale per sheet, all mm.
 | ![collar](blueprints/collar.png) | ![tilt wedge](blueprints/tilt_wedge.png) |
 | ![ZED box](blueprints/zed_box.png) | |
 
-## Fingers and calibration spike
+## Fingers and spike finger
 
 `fingers.py` builds both from the gripper CAD and checks them against it.
 
 - **Fingers:** 80 mm below the jaw tips (Zimmer's maximum finger length). The tips are 14 mm wide and 4 mm thick and drop into the 18 mm side slots of the team's boxes. With the jaws open the tips are 41 mm apart, so a 40 mm box fits between them. On a box the tips close to the slot bottoms (31 mm apart), which uses 5 of the 10 mm stroke per jaw. Each finger is about 16 g of PLA (Zimmer allows 0.1 kg).
-- **Calibration spike:** a 40 x 40 x 20 block with the same side slots, so the fingers hold it exactly like a box, and a Ø10 spike with a 15 mm cone. The tip is 67 mm below the finger tips (147 mm below the jaw tips, 289.8 mm from the robot flange including the 15.3 mm LWR50F head). It points at the table spike for the TCP touch test.
-- `gripper_with_fingers_and_spike.step` is the whole tool (gripper, mount, camera outline, fingers, spike) for a look in Fusion.
+- **Spike finger (TCP touch test):** the same finger, same mount and same 80 mm, with a foot and a Ø8 spike (12 mm point) instead of the thin tip. It goes on the finger A jaw, finger B comes off, and the jaws close fully (end stop). The spike tip is then on the gripper axis at finger-tip height (222.8 mm from the robot flange including the 15.3 mm LWR50F head), so the TCP the touch test measures is the gripping TCP. The foot sits 30 mm above the point; `fingers.py` checks that the table spike clears it and the bare jaw straight and tilted 30 deg in all four directions.
+- `gripper_with_fingers.step` (normal fingers) and `gripper_with_spike_finger.step` (TCP test, jaws closed) are the whole tool for a look in Fusion.
 
 Not test-printed yet: print one finger first and check it on the jaw (boss seats, M4 holes, dowel).
 
@@ -109,7 +109,7 @@ python3 zed_wrist_parts.py   # parts (STEP + print-ready STL), collision checks 
 python3 blueprint.py         # blueprints/*.png
 python3 drawings.py          # drawings/*.png incl. exploded view
 python3 plate.py             # plate_all_parts.3mf / .stl
-python3 fingers.py           # 80 mm fingers + calibration spike (STEP + STL), checks against the gripper
+python3 fingers.py           # 80 mm fingers + spike finger (STEP + STL), checks against the gripper and the table spike
 python3 export_sim_meshes.py # gripper, mount, finger and spike meshes for the ROS simulation (Cam 3 in RViz2)
 ```
 

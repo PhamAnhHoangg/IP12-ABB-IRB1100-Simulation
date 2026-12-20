@@ -18,7 +18,7 @@ plan the calibration and move the arm in simulation before the real setup is bui
 | Zimmer LWR50L-23-00006-A gripper | Zimmer CAD (STEP) for the look, datasheet numbers for collision and mass |
 | Table 120 x 96 cm (`cell:=plan`, real size) or the older 1.1 m square test table (`cell:=sim`, default), pallet, conveyor | measured / placeholders (see limits) |
 | Launch files, controllers, camera bridge | this project |
-| 3D-printed ZED Mini wrist mount for the real LWR50L-23-00006-A gripper (7 parts, camera tilted 25 deg, open-bottom camera box), 80 mm printed fingers and a calibration spike that the fingers hold; in the simulation it is the wrist camera `cam3`, with Gazebo pictures | designed in this project, see [zed_wrist/](zed_wrist/README.md) |
+| 3D-printed ZED Mini wrist mount for the real LWR50L-23-00006-A gripper (7 parts, camera tilted 25 deg, open-bottom camera box), 80 mm printed fingers and a spike finger for the TCP touch test; in the simulation it is the wrist camera `cam3`, with Gazebo pictures | designed in this project, see [zed_wrist/](zed_wrist/README.md) |
 
 ```
 simulation/irb1100_vision/   ROS 2 package (ament_cmake)
@@ -103,7 +103,7 @@ Wrist camera angle: **tilted 25 deg** towards the gripper axis (`cam_tilt:=25`, 
 |---|---|
 | Table | 120 x 96 cm, robot in the centre facing the front 120 cm edge. Model (STL), reach drawing and all distances to the nearest edges: [`docs/table/`](docs/table/README.md), view [`docs/plan_cell_120x96.png`](docs/plan_cell_120x96.png) |
 | Start sheet | 9 cm paper square, 4 markers (IDs 0-3, 36 mm, DICT_4X4_50), 30 cm in front of the robot. Print [`docs/print/aruco_start_sheet_9cm.pdf`](docs/print/aruco_start_sheet_9cm.pdf) at 100 % and check that each black square measures 36.0 mm (generator: [`make_start_sheet.py`](docs/print/make_start_sheet.py)). `aruco_locate.py` uses this layout by default |
-| Touch pin | Ø20 mm, 160 mm cylinder + 40 mm sharp cone, on the left, centred and 20 cm in from the 96 cm edge (centre of the pin). For the TCP touch test the fingers hold the printed calibration spike (`pin:=true`, [`zed_wrist/fingers.py`](zed_wrist/fingers.py)): a 40 x 40 block with the box slots and a Ø10 spike, tip 67 mm below the finger tips. `scripts/check_touch_reach.py` checks the reach: straight down and 30 deg from the robot side, back and front work, the outer side (table edge) does not |
+| Touch pin | Ø20 mm, 160 mm cylinder + 40 mm sharp cone, on the left, centred and 20 cm in from the 96 cm edge (centre of the pin). For the TCP touch test a printed spike finger replaces finger A (`pin:=true`, [`zed_wrist/fingers.py`](zed_wrist/fingers.py)): finger B comes off, the jaws close fully, and the spike tip is then on the gripper axis at finger-tip height, so the measured TCP is the gripping TCP. `scripts/check_touch_reach.py` checks the reach: straight down and 30 deg from the robot side, back and front work; the outer side needs joint 5 at 115 deg, past the camera-box clearance, so skip it |
 | Pallet | 80 x 120 x 20 mm, room for 2 x 3 small boxes: 5 deck boards on 3 runners ([`meshes/pallet.stl`](simulation/irb1100_vision/meshes/pallet.stl)). It stands on a 16.8 x 20.8 cm marker paper with a 36 mm marker in each corner, outside the pallet (IDs 10-13). Not fixed: the robot finds it in the scan |
 | Conveyor | not fixed either; 4 markers on 5 cm plates next to the frame corners (IDs 20-23) |
 | Boxes | the team's CAD: small 40 x 40 x 20 mm ([`meshes/box40.stl`](simulation/irb1100_vision/meshes/box40.stl)), big 80 x 40 x 20 mm ([`meshes/box80.stl`](simulation/irb1100_vision/meshes/box80.stl)), finger slots in the sides. A 20 mm ID marker on top: small IDs 30-34, big IDs 35-39 |
@@ -183,7 +183,7 @@ Simulator images are for testing the pipeline only; training images must come fr
 ## ZED Mini wrist mount (3D printed)
 
 A seven-part mount that clamps the ZED Mini onto the gripper: the upper ring locks into the side slots of the gripper head,
-the lower ring keys into the sensor slots of the body, and a collar with a 25 deg wedge (TILT_DEG = 25) carries the camera box, so the camera sees the box between the fingers like in the simulation. The box has an open bottom without lips: the camera slides in from below and 2 M3 set screws hold it. The 80 mm fingers and the calibration spike are in [`zed_wrist/fingers.py`](zed_wrist/fingers.py). Files, screw list, assembly
+the lower ring keys into the sensor slots of the body, and a collar with a 25 deg wedge (TILT_DEG = 25) carries the camera box, so the camera sees the box between the fingers like in the simulation. The box has an open bottom without lips: the camera slides in from below and 2 M3 set screws hold it. The 80 mm fingers and the spike finger for the TCP test are in [`zed_wrist/fingers.py`](zed_wrist/fingers.py). Files, screw list, assembly
 steps and print settings are in [zed_wrist/README.md](zed_wrist/README.md).
 
 ![ZED wrist exploded view](zed_wrist/drawings/exploded_assembly.png)

@@ -92,13 +92,12 @@
       <origin xyz="0.00 0.14 ${tz}" rpy="0 0 ${-pi/2}"/>
     </xacro:irb1100>
   </xacro:if>
-  <xacro:zimmer_lwr50l parent="tool0" tcp_z="0.1275"/>
-  <!-- calibration spike between the 80 mm fingers (zed_wrist/fingers.py): a 40 x 40 block with the box slots + Ø10 spike, tip 67 mm past the finger tips -->
+  <xacro:zimmer_lwr50l parent="tool0" tcp_z="0.1275" spike="$(arg pin)"/>
+  <!-- TCP touch test (pin:=true): the spike finger replaces finger A, finger B is off (zed_wrist/fingers.py). With the jaws fully
+       closed its tip is on the gripper axis at finger-tip height, so pin_tip = the gripping TCP (finger_tip frame) -->
   <xacro:if value="$(arg pin)">
-    <link name="gripper_pin"><visual><geometry><mesh filename="package://irb1100_vision/meshes/calibration_spike.stl" scale="0.001 0.001 0.001"/></geometry><material name="spike_print"><color rgba="0.20 0.55 0.35 1"/></material></visual></link>
-    <joint name="gripper_to_pin" type="fixed"><parent link="gripper_link"/><child link="gripper_pin"/><origin xyz="0 0 0"/></joint>
     <link name="pin_tip"/>
-    <joint name="pin_to_tip" type="fixed"><parent link="gripper_pin"/><child link="pin_tip"/><origin xyz="0 0 0.2745"/></joint>
+    <joint name="pin_to_tip" type="fixed"><parent link="gripper_link"/><child link="pin_tip"/><origin xyz="0 0 0.2075"/></joint>
   </xacro:if>
   <xacro:zed_wrist parent="gripper_link" name="cam3" right="$(arg cam_right)"
                    width="$(arg cam_w)" height="$(arg cam_h)" fps="$(arg cam_fps)" tilt_deg="$(arg cam_tilt)"/>   <!-- ZED Mini on the printed wrist mount (zed_wrist/) -->

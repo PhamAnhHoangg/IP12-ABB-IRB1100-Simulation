@@ -3,7 +3,7 @@
 The table the IRB 1100 stands on, as measured in Dec 2026. The robot is in the centre and faces the front 120 cm edge (our side). Fixed on it: the start sheet (calibration) and the touch pin (TCP touch test). Pallet and conveyor are not fixed; the robot finds them in the scan.
 
 - 3D model: [`table_120x96.stl`](table_120x96.stl) (GitHub shows it in 3D; mm, origin = table centre on the floor). Made by [`make_table.py`](make_table.py).
-- In the simulation: `ros2 launch irb1100_vision gazebo.launch.py cell:=plan` (add `pin:=true` for the calibration spike in the fingers).
+- In the simulation: `ros2 launch irb1100_vision gazebo.launch.py cell:=plan` (add `pin:=true` for the spike finger of the TCP test).
 
 | Top view with the robot's reach | Gazebo (top) | Gazebo (view) |
 |---|---|---|
@@ -20,8 +20,8 @@ The table the IRB 1100 stands on, as measured in Dec 2026. The robot is in the c
 | Table area within reach | 84 % (0.968 m²) |
 | Start sheet | 9 × 9 cm, centre 30 cm in front of the robot, paper edge 13.5 cm from the front, centred left-right |
 | Touch pin | Ø2 cm, 16 cm cylinder + 4 cm sharp cone (tip 20 cm above the table); 20 cm from the left edge, centred front-back; 40 cm from the robot centre, 50 cm from the sheet centre |
-| Gripper spike (touch test) | printed: a 40 x 40 block held in the side slots of the 80 mm fingers, Ø10 spike, tip 67 mm below the finger tips (147 mm below the jaw tips) |
-| Touch test reach | pin to pin works straight down and tilted 30° from the robot side, back and front; not from the outer side (26 mm short). Check: `scripts/check_touch_reach.py` |
+| Gripper spike (touch test) | printed spike finger on the finger A jaw, finger B off, jaws fully closed: tip on the gripper axis at finger-tip height (80 mm below the jaw tips) |
+| Touch test reach | spike to spike works straight down and tilted 30° from all four sides; from the outer side joint 5 needs 115°, past the camera-box clearance (about 100°), so use down + robot side, back and front. Check: `scripts/check_touch_reach.py` |
 
 ### Distance to each edge (cm, straight across; bold = closest edge)
 

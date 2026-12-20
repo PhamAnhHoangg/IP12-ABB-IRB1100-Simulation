@@ -14,7 +14,7 @@
   TCP default = jaw end face at z = 0.1275 m from the gripper mating face; add the real finger length for the fingertip.
 -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-  <xacro:macro name="zimmer_lwr50l" params="parent tcp_z:=0.1275 head_len:=0.0153">
+  <xacro:macro name="zimmer_lwr50l" params="parent tcp_z:=0.1275 head_len:=0.0153 spike:=false">
     <link name="gripper_link">
       <!-- real shape: Zimmer STEP LWR50L-23-00006-A (zed_wrist/) without the jaws, meshed by zed_wrist/export_sim_meshes.py; z = 0 at the mating face, +z to the jaws -->
       <visual>
@@ -51,12 +51,21 @@
           <material name="gripper_alu"/>
         </visual>
         <collision><origin xyz="0 ${sign*0.02165} 0.11675"/><geometry><box size="0.0100 0.0105 0.0215"/></geometry></collision>
-        <!-- 80 mm printed finger (zed_wrist/fingers.py): bolted to the jaw's outer face, tip 14 x 4 mm drops into the box side slots -->
-        <visual>
-          <geometry><mesh filename="package://irb1100_vision/meshes/finger_${side}.stl" scale="0.001 0.001 0.001"/></geometry>
-          <material name="finger_print"><color rgba="0.85 0.50 0.15 1"/></material>
-        </visual>
-        <collision><origin xyz="0 ${sign*0.0267} 0.1675"/><geometry><box size="0.014 0.0124 0.080"/></geometry></collision>
+        <!-- 80 mm printed finger (zed_wrist/fingers.py): bolted to the jaw's outer face, tip 14 x 4 mm drops into the box side slots.
+             spike:=true (TCP touch test): the spike finger on the right jaw, no finger on the left; close the jaws fully -->
+        <xacro:if value="${not spike}">
+          <visual>
+            <geometry><mesh filename="package://irb1100_vision/meshes/finger_${side}.stl" scale="0.001 0.001 0.001"/></geometry>
+            <material name="finger_print"><color rgba="0.85 0.50 0.15 1"/></material>
+          </visual>
+          <collision><origin xyz="0 ${sign*0.0267} 0.1675"/><geometry><box size="0.014 0.0124 0.080"/></geometry></collision>
+        </xacro:if>
+        <xacro:if value="${spike and side == 'right'}">
+          <visual>
+            <geometry><mesh filename="package://irb1100_vision/meshes/spike_finger.stl" scale="0.001 0.001 0.001"/></geometry>
+            <material name="spike_print"><color rgba="0.20 0.55 0.35 1"/></material>
+          </visual>
+        </xacro:if>
         <inertial><origin xyz="0 ${sign*0.02165} 0.11"/><mass value="0.02"/><inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/></inertial>
       </link>
       <joint name="jaw_${side}" type="prismatic">

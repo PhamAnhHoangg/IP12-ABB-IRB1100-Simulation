@@ -5,7 +5,8 @@
 
 Plan cell with the pin in the jaws (cell:=plan pin:=true). Solves IK so pin_tip sits 1 mm above the table pin's tip
 (-0.40, 0.14, table + 0.20), once pointing straight down and from 4 sides tilted 30 deg, like ABB's 4-point TCP method.
-Result with the printed spike in the 80 mm fingers (tip 147 mm past the jaw tips): all reachable except from the outer side (table edge), so use down + robot, back and front sides.
+Result with the spike finger (tip 80 mm past the jaw tips, on the gripper axis): all five reachable, but the outer side needs joint 5 at 115 deg,
+past the camera-box clearance (about 100 deg), so use down + robot, back and front sides.
 """
 import math, os, sys, types, xml.etree.ElementTree as ET
 import numpy as np
