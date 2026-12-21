@@ -9,7 +9,7 @@
   Frames: cam3_link              x = viewing direction, y = along the stereo baseline, z = away from the gripper
           cam3_left/right_optical_frame   z forward, x right, y down (image frames, +-31.5 mm)
   Gazebo: left eye = RGB-D sensor (colour + depth + point cloud, like the ZED's depth output, which is aligned to the left image),
-          right eye = colour only. 90 deg HFOV. ROS topics (config/bridge.yaml): /cam3/left/image_raw, /cam3/right/image_raw,
+          right eye = colour only. 82 x 52 deg (ZED Mini rectified HD720, focal 736 px). ROS topics (config/bridge.yaml): /cam3/left/image_raw, /cam3/right/image_raw,
           /cam3/depth/image_raw (32FC1, metres), /cam3/points (PointCloud2), /cam3/left|right/camera_info.
 -->
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
@@ -29,7 +29,7 @@
         <topic>${name}/${side}${'' if depth else '/image_raw'}</topic>   <!-- rgbd: <topic>/image, /depth_image, /points, /camera_info -->
         <gz_frame_id>${name}_${side}_optical_frame</gz_frame_id>
         <camera>
-          <horizontal_fov>${pi/2}</horizontal_fov>
+          <horizontal_fov>1.4315</horizontal_fov>   <!-- 82 deg: ZED Mini rectified HD720, focal 736 px (Stereolabs); the real unit's value comes from its calibration file -->
           <image><width>${width}</width><height>${height}</height><format>R8G8B8</format></image>
           <clip><near>0.05</near><far>5.0</far></clip>
           <depth_camera><clip><near>0.1</near><far>5.0</far></clip></depth_camera>   <!-- ZED Mini depth starts at about 0.1 m -->

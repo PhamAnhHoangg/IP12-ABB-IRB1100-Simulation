@@ -21,7 +21,7 @@ Tools: make_dataset.py (YOLO dataset), handeye_calib.py (hand-eye calibration), 
 | pallet (blocks removed) | centre (-0.05, 0) |
 | robot base | (0.20, 0.00, 0.75) |
 | OmniCore E10 (under the top) | centre (0.20, 0.00), 449 x 338 x 89 mm per ABB datasheet; position and orientation assumed |
-| wrist camera (cam3) | ZED Mini on the printed wrist mount, fixed to the gripper (moves with the arm), 25 deg tilt towards the jaws, 1280x720, hfov 90 deg, baseline 63 mm |
+| wrist camera (cam3) | ZED Mini on the printed wrist mount, fixed to the gripper (moves with the arm), 25 deg tilt towards the jaws, 1280x720, 82 x 52 deg (ZED Mini rectified HD720, focal 736 px), baseline 63 mm |
 Edit these in `urdf/workcell.urdf.xacro`.
 
 ## 3D-printed parts
