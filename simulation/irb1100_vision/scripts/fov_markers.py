@@ -13,7 +13,8 @@ from visualization_msgs.msg import Marker, MarkerArray
 from geometry_msgs.msg import Point
 
 DEFAULTS = {
-    "cam3": dict(frame="cam3_left_optical_frame", hfov=1.4315, aspect=16 / 9, range=0.40, color=[0.55, 0.35, 0.85]),  # ZED Mini on the wrist
+    "cam3": dict(frame="cam3_left_optical_frame", hfov=1.4315, aspect=16 / 9, range=0.40, color=[0.55, 0.35, 0.85]),  # ZED Mini on the wrist, left lens
+    "cam3_right": dict(frame="cam3_right_optical_frame", hfov=1.4315, aspect=16 / 9, range=0.40, color=[0.95, 0.55, 0.15]),  # right lens, 63 mm beside it
 }
 
 
