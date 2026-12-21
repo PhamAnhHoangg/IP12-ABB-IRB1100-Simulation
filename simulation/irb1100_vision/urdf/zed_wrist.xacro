@@ -7,7 +7,7 @@
   The print (TILT_DEG in zed_wrist/zed_wrist_parts.py) is 25; for 0 set TILT_DEG = 0 and reprint the wedge (it becomes a 5 mm spacer).
 
   Frames: cam3_link              x = viewing direction, y = along the stereo baseline, z = away from the gripper
-          cam3_left/right_optical_frame   z forward, x right, y down (image frames, +-31.5 mm)
+          cam3_left/right_optical_frame   z forward, x right, y down (image frames at the lens fronts, 63 mm apart, centre 7.8 mm off the body centre)
   Gazebo: left eye = RGB-D sensor (colour + depth + point cloud, like the ZED's depth output, which is aligned to the left image),
           right eye = colour only. 82 x 52 deg (ZED Mini rectified HD720, focal 736 px). ROS topics (config/bridge.yaml): /cam3/left/image_raw, /cam3/right/image_raw,
           /cam3/depth/image_raw (32FC1, metres), /cam3/points (PointCloud2), /cam3/left|right/camera_info.
@@ -17,12 +17,12 @@
     <link name="${name}_${side}_optical_frame"/>
     <joint name="${name}_link_to_${side}_optical" type="fixed">
       <parent link="${name}_link"/><child link="${name}_${side}_optical_frame"/>
-      <origin xyz="0.01325 ${y} 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+      <origin xyz="0.01695 ${y} 0" rpy="${-pi/2} 0 ${-pi/2}"/>
     </joint>
     <xacro:if value="${sensor}">
     <gazebo reference="${name}_link">
       <sensor name="${name}_${side}" type="${'rgbd_camera' if depth else 'camera'}">
-        <pose>0.01325 ${y} 0 0 0 0</pose>
+        <pose>0.01695 ${y} 0 0 0 0</pose>
         <always_on>true</always_on>
         <update_rate>${fps}</update_rate>
         <visualize>false</visualize>
@@ -59,20 +59,23 @@
 
     <link name="${name}_link">
       <inertial><mass value="0.063"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial>
-      <visual><geometry><box size="0.0265 0.1245 0.0305"/></geometry><material name="cam3_color"/></visual>
+      <!-- real ZED Mini shape: Stereolabs' model (meshes/zedm.stl, Apache 2.0, from stereolabs/zed-ros2-description).
+           Body 14.4 mm thick + lens barrels 16 mm in front; back of the body against the holder's top; the lenses are off the
+           body centre by 7.8 mm towards the left lens (USB end). -->
+      <visual><origin xyz="-0.00555 -0.0078 0"/><geometry><mesh filename="package://irb1100_vision/meshes/zedm.stl"/></geometry><material name="cam3_color"/></visual>
     </link>
     <joint name="${name}_wrist_mount_to_link" type="fixed">
       <parent link="${name}_wrist_mount"/><child link="${name}_link"/>
       <origin xyz="${-(0.061 + 0.0195*cos(tr) + 0.01325*sin(tr))} 0 ${0.027 + 0.0195*sin(tr) - 0.01325*cos(tr)}" rpy="0 ${-pi/2 + tr} 0"/>
     </joint>
 
-    <xacro:zed_eye name="${name}" side="left" y="0.0315" width="${width}" height="${height}" fps="${fps}" depth="true"/>
+    <xacro:zed_eye name="${name}" side="left" y="${0.0315 - 0.0078}" width="${width}" height="${height}" fps="${fps}" depth="true"/>
     <!-- gz point clouds use x-forward axes: scripts/points_relay.py republishes /cam3/points in this frame -->
     <link name="${name}_left_cloud_frame"/>
     <joint name="${name}_link_to_left_cloud" type="fixed">
-      <parent link="${name}_link"/><child link="${name}_left_cloud_frame"/><origin xyz="0.01325 0.0315 0"/>
+      <parent link="${name}_link"/><child link="${name}_left_cloud_frame"/><origin xyz="0.01695 ${0.0315 - 0.0078} 0"/>
     </joint>
     <!-- right eye: frame always, Gazebo sensor only when right is true (one image stream less) -->
-    <xacro:zed_eye name="${name}" side="right" y="-0.0315" width="${width}" height="${height}" fps="${fps}" sensor="${right}"/>
+    <xacro:zed_eye name="${name}" side="right" y="${-0.0315 - 0.0078}" width="${width}" height="${height}" fps="${fps}" sensor="${right}"/>
   </xacro:macro>
 </robot>
