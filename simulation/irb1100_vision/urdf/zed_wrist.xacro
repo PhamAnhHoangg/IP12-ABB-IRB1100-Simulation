@@ -60,8 +60,8 @@
     <link name="${name}_link">
       <inertial><mass value="0.063"/><inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/></inertial>
       <!-- real ZED Mini shape: Stereolabs' model (meshes/zedm.stl, Apache 2.0, from stereolabs/zed-ros2-description).
-           Body 14.4 mm thick + lens barrels 16 mm in front; back of the body against the holder's top; the lenses are off the
-           body centre by 7.8 mm towards the left lens (USB end). -->
+           Body 14.4 mm thick + lens barrels 16 mm in front; back of the body against the holder's top. The lenses are not in the
+           middle of the body: their centre is 7.8 mm towards the short end; the long end has the ZED M logo and the USB port. -->
       <visual><origin xyz="-0.00555 -0.0078 0"/><geometry><mesh filename="package://irb1100_vision/meshes/zedm.stl"/></geometry><material name="cam3_color"/></visual>
     </link>
     <joint name="${name}_wrist_mount_to_link" type="fixed">
