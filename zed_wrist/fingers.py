@@ -3,8 +3,10 @@ Gripper STEP coordinates: Y = gripper axis (jaws toward -Y, jaw tips at Y -109.5
 In the STEP the jaws are fully open: jaw inner faces at Z +-16.4 (gap 32.8), stroke 10 mm per jaw.
 Each finger bolts to the outer face of its jaw (Z +-26.9) with 2 M4 screws through the jaw's two Ø7 centring bosses
 and reaches 80 mm below the jaw tip (Zimmer allows 80 mm, 0.1 kg per finger).
-Finger tips: 14 wide, 4 thick, 13 long; they drop into the 18 mm side slots of the team's boxes (meshes/box40.stl, box80.stl).
-Open: tip inner faces at Z +-20.5, outside a 40 mm box. Closed on a box: tips at Z +-15.5 (slot bottoms), jaw gap 22.8 (mid stroke).
+Finger tips: 10 wide, 4 thick, 13 long; they drop into the 18 mm side slots of the team's boxes (meshes/box40.stl, box80.stl),
+so the gripper may be +-4 mm off along the slot (grip_test.py checks the position and turn errors).
+Open: tip inner faces at Z +-22.5 (gap 45, 2.5 mm each side of a 40 mm box). Closed on a box: tips at Z +-15.5 (slot bottoms),
+each jaw 7 of its 10 mm stroke.
 Spike finger: the same finger (same mount, same 80 mm) with a foot and a Ø8 spike instead of the thin tip. It goes on the
 finger A jaw for the TCP test, finger B comes off, and the jaws close fully (end stop): the spike tip is then on the gripper
 axis, exactly at finger-tip height. So the TCP the touch test measures IS the gripping TCP (centre between the finger tips).
@@ -13,7 +15,8 @@ from build123d import *
 
 JAW_FACE, JAW_TIP, JAW_TOP = 26.9, -109.5, -89.5       # jaw outer face (Z), jaw tip (Y), top of the finger plate (Y)
 LENGTH, W = 80.0, 14.0                                  # below the jaw tip; finger width along X
-OPEN_IN, TIP_T, TIP_L = 20.5, 4.0, 13.0                 # tip inner face when open, tip thickness and length
+OPEN_IN, TIP_T, TIP_L = 22.5, 4.0, 13.0                 # tip inner face when open, tip thickness and length
+TIP_W = 10.0                                            # tip width (slot is 18)
 PLATE_T = 6.0
 BOSS_Y, PIN_Y = (-94.0, -105.0), -99.5                  # jaw holes (M4 thread) and the Ø3 dowel hole
 
@@ -31,6 +34,8 @@ def finger():   # +Z jaw
         f -= Pos(0, y, out) * Cylinder(2.25, 2 * PLATE_T + 2)                           # M4 clearance
         f -= Pos(0, y, out) * Cylinder(4.0, 7.0)                                        # head counterbore, 3.5 deep
     f -= Pos(0, PIN_Y, JAW_FACE) * Cylinder(1.55, 8.0)                                   # Ø3 dowel, 4 deep
+    for s in (-1, 1):                                                                    # narrow tip, only the part that enters the slot
+        f -= box(*sorted((s * TIP_W / 2, s * (W / 2 + 1))), tip_y - 1, tip_y + TIP_L, OPEN_IN - 1, OPEN_IN + TIP_T + 1)
     return f
 
 STROKE = 10.0                                           # jaw travel open -> fully closed (end stop)

@@ -51,14 +51,14 @@
           <material name="gripper_alu"/>
         </visual>
         <collision><origin xyz="0 ${sign*0.02165} 0.11675"/><geometry><box size="0.0100 0.0105 0.0215"/></geometry></collision>
-        <!-- 80 mm printed finger (zed_wrist/fingers.py): bolted to the jaw's outer face, tip 14 x 4 mm drops into the box side slots.
+        <!-- 80 mm printed finger (zed_wrist/fingers.py): bolted to the jaw's outer face, tip 10 x 4 mm drops into the box side slots, open gap 45 mm.
              spike:=true (TCP touch test): the spike finger on the right jaw, no finger on the left; close the jaws fully -->
         <xacro:if value="${not spike}">
           <visual>
             <geometry><mesh filename="package://irb1100_vision/meshes/finger_${side}.stl" scale="0.001 0.001 0.001"/></geometry>
             <material name="finger_print"><color rgba="0.85 0.50 0.15 1"/></material>
           </visual>
-          <collision><origin xyz="0 ${sign*0.0267} 0.1675"/><geometry><box size="0.014 0.0124 0.080"/></geometry></collision>
+          <collision><origin xyz="0 ${sign*0.0277} 0.1675"/><geometry><box size="0.014 0.0104 0.080"/></geometry></collision>
         </xacro:if>
         <xacro:if value="${spike and side == 'right'}">
           <visual>

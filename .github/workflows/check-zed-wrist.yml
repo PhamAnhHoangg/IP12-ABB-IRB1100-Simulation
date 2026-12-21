@@ -14,10 +14,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install build123d==0.13.0
+      - run: pip install build123d==0.13.0 trimesh manifold3d
       - name: Rebuild the 7 parts and run the fit and collision checks against the gripper
         working-directory: zed_wrist
         run: python3 zed_wrist_parts.py
       - name: Rebuild the 80 mm fingers and the calibration spike and check them against the gripper
         working-directory: zed_wrist
         run: python3 fingers.py
+      - name: Grip test - the fingers go into the box slots with position and turn errors
+        working-directory: zed_wrist
+        run: python3 grip_test.py
